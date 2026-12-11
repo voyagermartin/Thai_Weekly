@@ -68,6 +68,7 @@ flowchart TD
 Thai_Weekly/
 ├── index.html                  # 站點首頁（Spotlight Hero、即時構詞詞典、期數搜尋、歷史手風琴、PWA 安裝入口）
 ├── lesson.html                 # 動態課程頁（?issue=YYwWW，含說文解字抽屜、即時查詢、TTS、遮蔽自測、PWA 安裝）
+├── alphabet.html               # 泰語中高低音字母與母音總表（44 子音 × 28 母音互動發音參考頁，支援雙引擎 TTS 與遮蔽自測）
 ├── lesson_template.html        # 課程範本頁（整合 PWA 與紫金風規範）
 ├── 26w41.html ~ 26w47.html     # 歷史相容自動跳轉頁（導向 lesson.html?issue=26wXX）
 ├── manifest.json               # Web App Manifest（宣告 PWA 獨立 App 名稱、暗夜紫金主題色、圖標與快捷捷徑）

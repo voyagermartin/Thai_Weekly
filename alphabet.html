@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 關鍵：防止向外部資源傳遞 Referer，避免 Google TTS 串流回傳 404 -->
+  <meta name="referrer" content="no-referrer">
+  <title>泰語中高低音字母與母音總表｜泰語學習週報</title>
+  <!-- PWA & Mobile Web Meta -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d0814">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="泰語週報">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    :root {
+      /* 背景層次：泰國皇室紫金風 (暹羅暗夜紫與大皇宮金箔) */
+      --bg-base: #0d0814;          /* 暹羅暗夜紫底 */
+      --bg-surface: #170f24;       /* 皇室深紫表層 */
+      --bg-card: #231738;          /* 帝王紫卡片背景 */
+      --bg-card-hover: #2f1f4a;    /* 卡片懸浮高光 */
+      --border: #443063;           /* 沉穩紫金邊框 */
+      --border-accent: #f59e0b;    /* 泰皇金箔高光邊框 */
+
+      /* 皇家金色系統 */
+      --accent-gold: #f59e0b;       /* 泰皇金箔金 */
+      --accent-gold-light: #fde68a; /* 亮香檳金 */
+      --text-thai: #fde047;         /* 泰文字級專屬金色 */
+      --gold-glow: rgba(245, 158, 11, 0.28);
+
+      /* 皇室紫色系統 */
+      --primary: #a855f7;          /* 皇家紫羅蘭色 */
+      --primary-hover: #c084fc;    /* 亮紫高光 */
+      --primary-glow: rgba(168, 85, 247, 0.3);
+
+      /* 文字與中性色 */
+      --text-main: #f8fafc;        /* 象牙白主文字 */
+      --text-muted: #a78bfa;       /* 柔紫灰輔助次要文字 */
+      --accent-red: #f43f5e;
+      --accent-emerald: #10b981;
+      --accent-sky: #38bdf8;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.7;
+      font-size: 17.5px;
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+    @media (min-width: 1400px) {
+      .container {
+        max-width: 1240px;
+      }
+    }
+
+    /* Top Navigation Bar */
+    nav {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 14px;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 20px;
+      color: #ffffff;
+      text-decoration: none;
+    }
+    .brand-icon {
+      background: linear-gradient(135deg, #7e22ce, #a855f7);
+      box-shadow: 0 0 10px var(--primary-glow);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 20px;
+      border-radius: 10px;
+      font-size: 15.5px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .nav-btn:hover {
+      background: var(--bg-card-hover);
+      color: #ffffff;
+      border-color: var(--accent-gold);
+    }
+    .btn-pwa-install {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(168, 85, 247, 0.2));
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold-light);
+    }
+    .btn-pwa-install:hover {
+      background: var(--accent-gold);
+      color: #0d0814;
+      box-shadow: 0 0 12px var(--gold-glow);
+    }
+
+    /* Hero Banner */
+    .mag-header {
+      background: linear-gradient(135deg, #170f24 0%, #2e1065 60%, #451a03 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 36px;
+      margin-bottom: 24px;
+      box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.7), 0 0 24px rgba(245, 158, 11, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+    .mag-header::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #f59e0b, #fde68a, #d97706);
+    }
+    .mag-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      letter-spacing: 1px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+    .mag-tag-vol {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      padding: 5px 14px;
+      border-radius: 6px;
+    }
+    .mag-title {
+      font-size: 34px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.35;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+    .mag-subtitle {
+      font-size: 17.5px;
+      color: #e2e8f0;
+      line-height: 1.75;
+      max-width: 920px;
+    }
+
+    /* Controls Toolbar & Quick Anchor Pills */
+    .controls-toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 15.5px;
+    }
+    .ctrl-label {
+      font-weight: 600;
+      color: #9ca3af;
+    }
+    .btn-toggle {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-toggle:hover {
+      background: var(--bg-card-hover);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .btn-toggle.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 0 14px var(--primary-glow);
+    }
+
+    /* Quick Anchor Pills */
+    .anchor-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .anchor-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .anchor-pill:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold-light);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px var(--gold-glow);
+    }
+    .pill-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-mid { background: var(--accent-gold); box-shadow: 0 0 8px var(--accent-gold); }
+    .dot-high { background: var(--primary-hover); box-shadow: 0 0 8px var(--primary); }
+    .dot-low { background: var(--accent-emerald); box-shadow: 0 0 8px var(--accent-emerald); }
+    .dot-vowel { background: var(--accent-sky); box-shadow: 0 0 8px var(--accent-sky); }
+
+    /* Content Sections */
+    section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 30px;
+      margin-bottom: 28px;
+      scroll-margin-top: 96px;
+    }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+    .sec-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      letter-spacing: 0.4px;
+    }
+    .sec-thai-sub {
+      color: var(--text-thai);
+      font-size: 20px;
+      font-weight: 700;
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+    .sec-tag {
+      font-size: 13.5px;
+      padding: 5px 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .sec-tag-mid {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    .sec-tag-high {
+      background: rgba(168, 85, 247, 0.18);
+      color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+    }
+    .sec-tag-low {
+      background: rgba(16, 185, 129, 0.15);
+      color: #a7f3d0;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .sec-tag-vowel {
+      background: rgba(56, 189, 248, 0.15);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .sec-note {
+      font-size: 15px;
+      color: #cbd5e1;
+      margin-bottom: 22px;
+      background: rgba(13, 8, 20, 0.5);
+      border-left: 3px solid var(--accent-gold);
+      padding: 10px 16px;
+      border-radius: 8px;
+    }
+
+    /* Thai No-Wrap Guard */
+    .thai-nowrap {
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+
+    /* Consonant Cards Grid */
+    .consonant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 18px;
+    }
+    .consonant-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: all 0.2s;
+    }
+    .consonant-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-gold);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.55), 0 0 16px var(--gold-glow);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .char-big {
+      font-size: 54px;
+      font-weight: 800;
+      color: var(--text-thai);
+      line-height: 1.1;
+      text-shadow: 0 0 14px rgba(253, 224, 71, 0.22);
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+    .tone-badge {
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+    .badge-mid {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+    .badge-high {
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      color: #e9d5ff;
+    }
+    .badge-low {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.48);
+      color: #a7f3d0;
+    }
+
+    .letter-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .letter-name-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .letter-name-thai {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+    .letter-phonetic {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+    .example-word-line {
+      font-size: 14.5px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .example-word-thai {
+      color: var(--accent-gold-light);
+      font-weight: 700;
+      font-size: 18px;
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+
+    /* Maskable Meaning Box */
+    .meaning {
+      font-size: 16px;
+      color: #f8fafc;
+      background: rgba(13, 8, 20, 0.6);
+      padding: 8px 12px;
+      border-radius: 10px;
+      border-left: 4px solid var(--accent-gold);
+      transition: all 0.2s;
+      line-height: 1.45;
+    }
+    .meaning.masked {
+      background: #372352;
+      color: transparent;
+      user-select: none;
+      cursor: pointer;
+    }
+    .meaning.masked::after {
+      content: "👁️ 點擊翻開釋義";
+      color: #c084fc;
+      font-size: 13.5px;
+      display: block;
+    }
+
+    /* Dual Audio Buttons inside Consonant Card */
+    .card-audio-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .btn-audio-pill {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--accent-gold-light);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-audio-pill:hover {
+      background: var(--accent-gold);
+      color: #0d0814;
+      box-shadow: 0 0 14px var(--gold-glow);
+    }
+    .btn-audio-pill.word-btn {
+      background: rgba(168, 85, 247, 0.15);
+      border-color: rgba(168, 85, 247, 0.45);
+      color: #e9d5ff;
+    }
+    .btn-audio-pill.word-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 0 14px var(--primary-glow);
+    }
+    .btn-audio-pill.playing,
+    .btn-audio.playing {
+      animation: audioPulse 0.9s infinite alternate;
+      background: var(--accent-gold);
+      border-color: var(--accent-gold);
+      color: #0d0814;
+    }
+
+    /* Vowel Section */
+    .vowel-subhead {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent-gold-light);
+      margin: 8px 0 16px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .vowel-pairs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .vowel-pair-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.2s;
+    }
+    .vowel-pair-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-gold);
+      box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.55), 0 0 14px var(--gold-glow);
+    }
+    .vowel-pair-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .vowel-cell {
+      background: rgba(13, 8, 20, 0.55);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .vowel-cell-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .vowel-len-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .len-short {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+    .len-long {
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .len-special {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    .vowel-pattern {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text-thai);
+      line-height: 1.2;
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+    .vowel-demo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .vowel-demo-text {
+      display: flex;
+      flex-direction: column;
+    }
+    .vowel-demo-thai {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+    .vowel-phonetic {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+    .btn-audio {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold-light);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 17px;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .btn-audio:hover {
+      background: var(--accent-gold);
+      color: #0d0814;
+      transform: scale(1.08);
+      box-shadow: 0 0 16px var(--gold-glow);
+    }
+
+    .special-vowels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    @keyframes audioPulse {
+      0% { transform: scale(1); box-shadow: 0 0 6px var(--gold-glow); }
+      100% { transform: scale(1.08); box-shadow: 0 0 18px rgba(245, 158, 11, 0.85); }
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14.5px;
+      padding: 24px 0 36px 0;
+    }
+    footer a {
+      color: var(--accent-gold-light);
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #231738;
+      border: 1px solid var(--border);
+      color: #ffffff;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: 15px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 14px; font-size: 16px; }
+      nav { padding: 12px 16px; }
+      .brand { font-size: 18px; }
+      .brand-icon { width: 32px; height: 32px; font-size: 16px; }
+      .nav-btn { padding: 7px 14px; font-size: 14px; }
+      .mag-header { padding: 24px 18px; }
+      .mag-title { font-size: 25px; }
+      .mag-subtitle { font-size: 15.5px; }
+      section { padding: 22px 16px; }
+      .sec-title { font-size: 20px; }
+      .consonant-grid { grid-template-columns: 1fr; }
+      .vowel-pairs-grid { grid-template-columns: 1fr; }
+      .special-vowels-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 1. Top Navigation Bar -->
+  <nav>
+    <a href="index.html" class="brand">
+      <div class="brand-icon">🇹🇭</div>
+      <span>泰語學習週報</span>
+    </a>
+    <div class="nav-actions">
+      <button class="nav-btn btn-pwa-install" style="display:none;" title="安裝至手機或桌面作為獨立 App">📲 安裝 App</button>
+      <a href="index.html" class="nav-btn">← 返回週報首頁</a>
+    </div>
+  </nav>
+
+  <!-- 2. Editorial Header -->
+  <div class="mag-header">
+    <div class="mag-meta-row">
+      <span class="mag-tag-vol">PHONETICS REFERENCE ｜ 44 子音 × 28 母音</span>
+      <span>THAI ALPHABET &amp; VOWELS</span>
+    </div>
+    <h1 class="mag-title">泰語中高低音字母與母音總表</h1>
+    <p class="mag-subtitle">
+      完整收錄泰語 44 個子音（中音 9 字、高音 11 字、低音 24 字）與 28 個常用長短／複合／特殊母音。
+      每張卡片均內建雙引擎真人發音（支援 1.0x / 0.75x 速率記憶），可搭配「遮蔽釋義自測」隨時隨地強化泰文拼讀基礎。
+    </p>
+  </div>
+
+  <!-- 3. Learning Controls Toolbar -->
+  <div class="controls-toolbar">
+    <div class="ctrl-group">
+      <span class="ctrl-label">語音速率：</span>
+      <button class="btn-toggle active" id="btn-rate-1" onclick="toggleRate(1.0)">1.0x 標準速</button>
+      <button class="btn-toggle" id="btn-rate-075" onclick="toggleRate(0.75)">0.75x 慢速跟讀</button>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">記憶自測：</span>
+      <button class="btn-toggle" id="btn-mask-toggle" onclick="toggleMask()">👁️ 遮蔽釋義自測</button>
+    </div>
+  </div>
+
+  <!-- 4. Quick Anchor Navigation Pills -->
+  <div class="anchor-bar" aria-label="章節快速跳轉">
+    <a href="#sec-mid" class="anchor-pill"><span class="pill-dot dot-mid"></span> 中音子音 (9)</a>
+    <a href="#sec-high" class="anchor-pill"><span class="pill-dot dot-high"></span> 高音子音 (11)</a>
+    <a href="#sec-low" class="anchor-pill"><span class="pill-dot dot-low"></span> 低音子音 (24)</a>
+    <a href="#sec-vowels" class="anchor-pill"><span class="pill-dot dot-vowel"></span> 常用母音總表 (28)</a>
+  </div>
+
+  <!-- 5. Section 1: 中音子音 (9) -->
+  <section id="sec-mid">
+    <div class="sec-head">
+      <div class="sec-title">
+        <span>🥇</span> 中音子音
+        <span class="sec-thai-sub">อักษรกลาง</span>
+      </div>
+      <span class="sec-tag sec-tag-mid">共 9 字｜可發完整 5 聲調</span>
+    </div>
+    <div class="sec-note">
+      💡 <b>拼讀記憶口訣</b>：「ไก่ จิก เด็ก ตาย บน ปาก โอ่ง（小雞啄小孩死在缸口）」，中音子音最規律，搭配長母音無聲調符號時讀作第一聲（平調）。
+    </div>
+    <div class="consonant-grid" id="grid-mid"></div>
+  </section>
+
+  <!-- 6. Section 2: 高音子音 (11) -->
+  <section id="sec-high">
+    <div class="sec-head">
+      <div class="sec-title">
+        <span>🏔️</span> 高音子音
+        <span class="sec-thai-sub">อักษรสูง</span>
+      </div>
+      <span class="sec-tag sec-tag-high">共 11 字｜無標調讀上升調</span>
+    </div>
+    <div class="sec-note">
+      💡 <b>拼讀要點</b>：高音子音多為送氣音或擦音，搭配長母音且無聲調符號時自帶第五聲（上升調）；其中 <span class="thai-nowrap" style="color:var(--text-thai);font-weight:700;">ฃ</span> 為現代已廢止之古字。
+    </div>
+    <div class="consonant-grid" id="grid-high"></div>
+  </section>
+
+  <!-- 7. Section 3: 低音子音 (24) -->
+  <section id="sec-low">
+    <div class="sec-head">
+      <div class="sec-title">
+        <span>🌊</span> 低音子音
+        <span class="sec-thai-sub">อักษรต่ำ</span>
+      </div>
+      <span class="sec-tag sec-tag-low">共 24 字｜字數最多之核心組</span>
+    </div>
+    <div class="sec-note">
+      💡 <b>拼讀要點</b>：低音子音佔泰語字母過半，包含成對低音（可與高音配對）與單獨低音（需借前引字 <span class="thai-nowrap" style="color:var(--text-thai);font-weight:700;">ห</span> 轉高音）；其中 <span class="thai-nowrap" style="color:var(--text-thai);font-weight:700;">ฅ</span> 為現代已廢止之古字。
+    </div>
+    <div class="consonant-grid" id="grid-low"></div>
+  </section>
+
+  <!-- 8. Section 4: 常用母音總表 (28) -->
+  <section id="sec-vowels">
+    <div class="sec-head">
+      <div class="sec-title">
+        <span>🎵</span> 常用母音總表
+        <span class="sec-thai-sub">สระ</span>
+      </div>
+      <span class="sec-tag sec-tag-vowel">共 28 個｜短母音 vs 長母音對照</span>
+    </div>
+    <div class="sec-note">
+      💡 <b>符號說明</b>：短橫線 <code>-</code> 代表子音擺放位置（母音可位於子音前、後、上、下或包圍四周）；下方發音示範統一以中音零聲母 <span class="thai-nowrap" style="color:var(--text-thai);font-weight:700;">อ</span> 作為預設子音朗讀。
+    </div>
+
+    <div class="vowel-subhead"><span>⚖️</span> 短母音 vs 長母音成對總表（12 組 / 24 個）</div>
+    <div class="vowel-pairs-grid" id="grid-vowel-pairs"></div>
+
+    <div class="vowel-subhead"><span>✨</span> 特殊複合母音（4 個）</div>
+    <div class="special-vowels-grid" id="grid-vowel-special"></div>
+  </section>
+
+  <footer>
+    <p>泰語學習週報 Thai_Weekly ｜ <a href="index.html">返回週報首頁</a></p>
+  </footer>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast"></div>
+
+<script>
+  // === 1. 泰語 44 個子音完整結構化資料 ===
+  const CONSONANTS = {
+    mid: [
+      { char: 'ก', name: 'กอ ไก่', word: 'ไก่', phonetic: 'ko kai', wordPhonetic: 'kài', meaning: '雞' },
+      { char: 'จ', name: 'จอ จาน', word: 'จาน', phonetic: 'cho chan', wordPhonetic: 'chaan', meaning: '盤子' },
+      { char: 'ฎ', name: 'ฎอ ชฎา', word: 'ชฎา', phonetic: 'do chada', wordPhonetic: 'cha-daa', meaning: '尖頂冠' },
+      { char: 'ฏ', name: 'ฏอ ปฏัก', word: 'ปฏัก', phonetic: 'to patak', wordPhonetic: 'pa-tàk', meaning: '刺棒' },
+      { char: 'ด', name: 'ดอ เด็ก', word: 'เด็ก', phonetic: 'do dek', wordPhonetic: 'dèk', meaning: '小孩' },
+      { char: 'ต', name: 'ตอ เต่า', word: 'เต่า', phonetic: 'to tao', wordPhonetic: 'tào', meaning: '烏龜' },
+      { char: 'บ', name: 'บอ ใบไม้', word: 'ใบไม้', phonetic: 'bo baimai', wordPhonetic: 'bai-mái', meaning: '樹葉' },
+      { char: 'ป', name: 'ปอ ปลา', word: 'ปลา', phonetic: 'po pla', wordPhonetic: 'plaa', meaning: '魚' },
+      { char: 'อ', name: 'ออ อ่าง', word: 'อ่าง', phonetic: 'o ang', wordPhonetic: 'àang', meaning: '水盆' }
+    ],
+    high: [
+      { char: 'ข', name: 'ขอ ไข่', word: 'ไข่', phonetic: 'kho khai', wordPhonetic: 'khài', meaning: '蛋' },
+      { char: 'ฃ', name: 'ฃอ ขวด', ttsName: 'ขอ ขวด', word: 'ขวด', phonetic: 'kho khuat', wordPhonetic: 'khùat', meaning: '瓶子（古字）' },
+      { char: 'ฉ', name: 'ฉอ ฉิ่ง', word: 'ฉิ่ง', phonetic: 'cho ching', wordPhonetic: 'chìng', meaning: '響鈸' },
+      { char: 'ฐ', name: 'ฐอ ฐาน', word: 'ฐาน', phonetic: 'tho than', wordPhonetic: 'thăan', meaning: '底座' },
+      { char: 'ถ', name: 'ถอ ถุง', word: 'ถุง', phonetic: 'tho thung', wordPhonetic: 'thŭng', meaning: '袋子' },
+      { char: 'ผ', name: 'ผอ ผึ้ง', word: 'ผึ้ง', phonetic: 'pho phueng', wordPhonetic: 'phûeng', meaning: '蜜蜂' },
+      { char: 'ฝ', name: 'ฝอ ฝา', word: 'ฝา', phonetic: 'fo fa', wordPhonetic: 'făa', meaning: '蓋子' },
+      { char: 'ศ', name: 'ศอ ศาลา', word: 'ศาลา', phonetic: 'so sala', wordPhonetic: 'săa-laa', meaning: '涼亭' },
+      { char: 'ษ', name: 'ษอ ฤๅษี', word: 'ฤๅษี', phonetic: 'so ruesi', wordPhonetic: 'rue-sĭi', meaning: '隱士' },
+      { char: 'ส', name: 'สอ เสือ', word: 'เสือ', phonetic: 'so suea', wordPhonetic: 'sŭea', meaning: '老虎' },
+      { char: 'ห', name: 'หอ หีบ', word: 'หีบ', phonetic: 'ho hip', wordPhonetic: 'hìip', meaning: '箱子' }
+    ],
+    low: [
+      { char: 'ค', name: 'คอ ควาย', word: 'ควาย', phonetic: 'kho khwai', wordPhonetic: 'khwaai', meaning: '水牛' },
+      { char: 'ฅ', name: 'ฅอ คน', ttsName: 'คอ คน', word: 'คน', phonetic: 'kho khon', wordPhonetic: 'khon', meaning: '人（古字）' },
+      { char: 'ฆ', name: 'ฆอ ระฆัง', word: 'ระฆัง', phonetic: 'kho rakhang', wordPhonetic: 'rá-khang', meaning: '鐘' },
+      { char: 'ง', name: 'งอ งู', word: 'งู', phonetic: 'ngo ngu', wordPhonetic: 'nguu', meaning: '蛇' },
+      { char: 'ช', name: 'ชอ ช้าง', word: 'ช้าง', phonetic: 'cho chang', wordPhonetic: 'cháang', meaning: '大象' },
+      { char: 'ซ', name: 'ซอ โซ่', word: 'โซ่', phonetic: 'so so', wordPhonetic: 'sôo', meaning: '鎖鏈' },
+      { char: 'ฌ', name: 'ฌอ เฌอ', word: 'เฌอ', phonetic: 'cho choe', wordPhonetic: 'choe', meaning: '樹木' },
+      { char: 'ญ', name: 'ญอ หญิง', word: 'หญิง', phonetic: 'yo ying', wordPhonetic: 'yĭng', meaning: '女性' },
+      { char: 'ฑ', name: 'ฑอ มณโฑ', word: 'มณโฑ', phonetic: 'tho montho', wordPhonetic: 'mon-thoo', meaning: '曼陀（神話人物）' },
+      { char: 'ฒ', name: 'ฒอ ผู้เฒ่า', word: 'ผู้เฒ่า', phonetic: 'tho phuthao', wordPhonetic: 'phûu-thâo', meaning: '老人' },
+      { char: 'ณ', name: 'ณอ เณร', word: 'เณร', phonetic: 'no nen', wordPhonetic: 'neen', meaning: '小沙彌' },
+      { char: 'ท', name: 'ทอ ทหาร', word: 'ทหาร', phonetic: 'tho thahan', wordPhonetic: 'thá-hăan', meaning: '軍人' },
+      { char: 'ธ', name: 'ธอ ธง', word: 'ธง', phonetic: 'tho thong', wordPhonetic: 'thong', meaning: '旗幟' },
+      { char: 'น', name: 'นอ หนู', word: 'หนู', phonetic: 'no nu', wordPhonetic: 'nŭu', meaning: '老鼠' },
+      { char: 'พ', name: 'พอ พาน', word: 'พาน', phonetic: 'pho phan', wordPhonetic: 'phaan', meaning: '高腳托盤' },
+      { char: 'ฟ', name: 'ฟอ ฟัน', word: 'ฟัน', phonetic: 'fo fan', wordPhonetic: 'fan', meaning: '牙齒' },
+      { char: 'ภ', name: 'ภอ สำเภา', word: 'สำเภา', phonetic: 'pho samphao', wordPhonetic: 'săm-phao', meaning: '帆船' },
+      { char: 'ม', name: 'มอ ม้า', word: 'ม้า', phonetic: 'mo ma', wordPhonetic: 'máa', meaning: '馬' },
+      { char: 'ย', name: 'ยอ ยักษ์', word: 'ยักษ์', phonetic: 'yo yak', wordPhonetic: 'yák', meaning: '夜叉（守護神）' },
+      { char: 'ร', name: 'รอ เรือ', word: 'เรือ', phonetic: 'ro ruea', wordPhonetic: 'ruea', meaning: '船' },
+      { char: 'ล', name: 'ลอ ลิง', word: 'ลิง', phonetic: 'lo ling', wordPhonetic: 'ling', meaning: '猴子' },
+      { char: 'ว', name: 'วอ แหวน', word: 'แหวน', phonetic: 'wo waen', wordPhonetic: 'wăen', meaning: '戒指' },
+      { char: 'ฬ', name: 'ฬอ จุฬา', word: 'จุฬา', phonetic: 'lo chula', wordPhonetic: 'chù-laa', meaning: '風箏' },
+      { char: 'ฮ', name: 'ฮอ นกฮูก', word: 'นกฮูก', phonetic: 'ho nokhuk', wordPhonetic: 'nók-hûuk', meaning: '貓頭鷹' }
+    ]
+  };
+
+  // === 2. 泰語 28 個常用母音結構化資料（12 對短長母音 + 4 個特殊母音） ===
+  const VOWEL_PAIRS = [
+    {
+      label: '單母音 a / aa',
+      meaning: '類似中文「啊」的短促音與拉長音',
+      short: { pattern: '-ะ', demo: 'อะ', phonetic: 'à' },
+      long:  { pattern: '-า', demo: 'อา', phonetic: 'aa' }
+    },
+    {
+      label: '單母音 i / ii',
+      meaning: '類似中文「一」的短促音與拉長音',
+      short: { pattern: '-ิ', demo: 'อิ', phonetic: 'ì' },
+      long:  { pattern: '-ี', demo: 'อี', phonetic: 'ii' }
+    },
+    {
+      label: '單母音 ue / uue',
+      meaning: '嘴唇微扁不圓唇的「厄／嗚」音（長音無尾音時須補 อ）',
+      short: { pattern: '-ึ', demo: 'อึ', phonetic: 'ùe' },
+      long:  { pattern: '-ื', demo: 'อือ', phonetic: 'uue' }
+    },
+    {
+      label: '單母音 u / uu',
+      meaning: '類似中文「烏」的圓唇短音與長音',
+      short: { pattern: '-ุ', demo: 'อุ', phonetic: 'ù' },
+      long:  { pattern: '-ู', demo: 'อู', phonetic: 'uu' }
+    },
+    {
+      label: '單母音 e / ee',
+      meaning: '類似中文「欸」或英文 bed / bay 的短長對照',
+      short: { pattern: 'เ-ะ', demo: 'เอะ', phonetic: 'è' },
+      long:  { pattern: 'เ-', demo: 'เอ', phonetic: 'ee' }
+    },
+    {
+      label: '單母音 ae / aae',
+      meaning: '開口較大的「哀／欸」音，類似英文 cat 的母音',
+      short: { pattern: 'แ-ะ', demo: 'แอะ', phonetic: 'àe' },
+      long:  { pattern: 'แ-', demo: 'แอ', phonetic: 'aae' }
+    },
+    {
+      label: '單母音 o / oo',
+      meaning: '圓唇收緊的「歐」音，類似中文「喔」',
+      short: { pattern: 'โ-ะ', demo: 'โอะ', phonetic: 'ò' },
+      long:  { pattern: 'โ-', demo: 'โอ', phonetic: 'oo' }
+    },
+    {
+      label: '單母音 aw / aaw',
+      meaning: '開口放鬆的「奧」音，類似英文 law 的母音',
+      short: { pattern: 'เ-าะ', demo: 'เอาะ', phonetic: 'ò (aw)' },
+      long:  { pattern: '-อ', demo: 'ออ', phonetic: 'oo (aaw)' }
+    },
+    {
+      label: '單母音 oe / ooe',
+      meaning: '類似中文「鵝」的中央央元音',
+      short: { pattern: 'เ-อะ', demo: 'เออะ', phonetic: 'òe' },
+      long:  { pattern: 'เ-อ', demo: 'เออ', phonetic: 'ooe' }
+    },
+    {
+      label: '複合母音 ia',
+      meaning: '由 i 滑向 a 的「伊啊」複合音',
+      short: { pattern: 'เ-ียะ', demo: 'เอียะ', phonetic: 'ìa' },
+      long:  { pattern: 'เ-ีย', demo: 'เอีย', phonetic: 'ia' }
+    },
+    {
+      label: '複合母音 uea',
+      meaning: '由 ue 滑向 a 的「厄啊」複合音',
+      short: { pattern: 'เ-ือะ', demo: 'เอือะ', phonetic: 'ùea' },
+      long:  { pattern: 'เ-ือ', demo: 'เอือ', phonetic: 'uea' }
+    },
+    {
+      label: '複合母音 ua',
+      meaning: '由 u 滑向 a 的「烏啊」複合音',
+      short: { pattern: '-ัวะ', demo: 'อัวะ', phonetic: 'ùa' },
+      long:  { pattern: '-ัว', demo: 'อัว', phonetic: 'ua' }
+    }
+  ];
+
+  const SPECIAL_VOWELS = [
+    { pattern: '-ำ', demo: 'อำ', phonetic: 'am', meaning: '內含 m 尾音的「安／阿姆」音' },
+    { pattern: 'ไ-', demo: 'ไอ', phonetic: 'ai', meaning: '「哀」音（ไม้มลาย，常用於多數詞彙）' },
+    { pattern: 'ใ-', demo: 'ใอ', phonetic: 'ai', meaning: '「哀」音（ไม้ม้วน，僅用於 20 個固定泰語字）' },
+    { pattern: 'เ-า', demo: 'เอา', phonetic: 'ao', meaning: '「熬／奧」音，由 a 滑向 o' }
+  ];
+
+  // === 3. 輔助函式 ===
+  function escapeQuote(str) {
+    if (!str) return '';
+    return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
+
+  // === 4. 動態渲染子音與母音卡片 ===
+  function renderConsonantGroup(groupKey, containerId, badgeText, badgeClass) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const list = CONSONANTS[groupKey] || [];
+    container.innerHTML = list.map(item => {
+      const ttsLetter = item.ttsName || item.name;
+      return `
+        <div class="consonant-card">
+          <div class="card-top">
+            <div class="char-big thai-nowrap">${item.char}</div>
+            <span class="tone-badge ${badgeClass}">${badgeText}</span>
+          </div>
+          <div class="letter-info">
+            <div class="letter-name-row">
+              <span class="letter-name-thai thai-nowrap">${item.name}</span>
+              <span class="letter-phonetic">${item.phonetic}</span>
+            </div>
+            <div class="example-word-line">
+              <span>例字：</span>
+              <span class="example-word-thai thai-nowrap">${item.word}</span>
+              <span class="letter-phonetic">(${item.wordPhonetic})</span>
+            </div>
+          </div>
+          <div class="meaning">${item.meaning}</div>
+          <div class="card-audio-row">
+            <button class="btn-audio-pill" onclick="playTTS('${escapeQuote(ttsLetter)}', this)" title="朗讀字母名：${item.name}">
+              🔊 字母名
+            </button>
+            <button class="btn-audio-pill word-btn" onclick="playTTS('${escapeQuote(item.word)}', this)" title="朗讀例字：${item.word}">
+              🔊 例字
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderVowels() {
+    const pairsEl = document.getElementById('grid-vowel-pairs');
+    if (pairsEl) {
+      pairsEl.innerHTML = VOWEL_PAIRS.map(pair => `
+        <div class="vowel-pair-card">
+          <div style="font-size:13.5px; font-weight:700; color:var(--text-muted); letter-spacing:0.4px;">${pair.label}</div>
+          <div class="vowel-pair-cols">
+            <div class="vowel-cell">
+              <div class="vowel-cell-top">
+                <span class="vowel-len-tag len-short">短母音</span>
+              </div>
+              <div class="vowel-pattern thai-nowrap">${pair.short.pattern}</div>
+              <div class="vowel-demo-row">
+                <div class="vowel-demo-text">
+                  <span class="vowel-demo-thai thai-nowrap">${pair.short.demo}</span>
+                  <span class="vowel-phonetic">${pair.short.phonetic}</span>
+                </div>
+                <button class="btn-audio" onclick="playTTS('${escapeQuote(pair.short.demo)}', this)" title="播放 ${pair.short.demo} 發音">🔊</button>
+              </div>
+            </div>
+            <div class="vowel-cell">
+              <div class="vowel-cell-top">
+                <span class="vowel-len-tag len-long">長母音</span>
+              </div>
+              <div class="vowel-pattern thai-nowrap">${pair.long.pattern}</div>
+              <div class="vowel-demo-row">
+                <div class="vowel-demo-text">
+                  <span class="vowel-demo-thai thai-nowrap">${pair.long.demo}</span>
+                  <span class="vowel-phonetic">${pair.long.phonetic}</span>
+                </div>
+                <button class="btn-audio" onclick="playTTS('${escapeQuote(pair.long.demo)}', this)" title="播放 ${pair.long.demo} 發音">🔊</button>
+              </div>
+            </div>
+          </div>
+          <div class="meaning">${pair.meaning}</div>
+        </div>
+      `).join('');
+    }
+
+    const specialEl = document.getElementById('grid-vowel-special');
+    if (specialEl) {
+      specialEl.innerHTML = SPECIAL_VOWELS.map(v => `
+        <div class="vowel-pair-card">
+          <div class="vowel-cell" style="border-color:rgba(245,158,11,0.3);">
+            <div class="vowel-cell-top">
+              <span class="vowel-len-tag len-special">特殊母音</span>
+            </div>
+            <div class="vowel-pattern thai-nowrap">${v.pattern}</div>
+            <div class="vowel-demo-row">
+              <div class="vowel-demo-text">
+                <span class="vowel-demo-thai thai-nowrap">${v.demo}</span>
+                <span class="vowel-phonetic">${v.phonetic}</span>
+              </div>
+              <button class="btn-audio" onclick="playTTS('${escapeQuote(v.demo)}', this)" title="播放 ${v.demo} 發音">🔊</button>
+            </div>
+          </div>
+          <div class="meaning">${v.meaning}</div>
+        </div>
+      `).join('');
+    }
+  }
+
+  // === 5. 雙引擎語音播放系統 (Google TTS + Web Speech API 備援) ===
+  let currentAudio = null;
+  let playbackRate = 1.0;
+  let isMasked = false;
+
+  try {
+    const savedRate = parseFloat(localStorage.getItem('thai_weekly_audio_rate'));
+    if (savedRate === 0.75 || savedRate === 1.0) {
+      playbackRate = savedRate;
+    }
+  } catch (e) {}
+
+  function updateRateUI() {
+    const btn1 = document.getElementById('btn-rate-1');
+    const btn075 = document.getElementById('btn-rate-075');
+    if (btn1) btn1.classList.toggle('active', playbackRate === 1.0);
+    if (btn075) btn075.classList.toggle('active', playbackRate === 0.75);
+  }
+
+  function toggleRate(rate) {
+    playbackRate = rate;
+    updateRateUI();
+    if (currentAudio) {
+      currentAudio.defaultPlaybackRate = rate;
+      currentAudio.playbackRate = rate;
+    }
+    try {
+      localStorage.setItem('thai_weekly_audio_rate', String(rate));
+    } catch (e) {}
+    showToast(`語音速度切換為 ${rate}x`);
+  }
+
+  function toggleMask() {
+    isMasked = !isMasked;
+    const btn = document.getElementById('btn-mask-toggle');
+    if (btn) {
+      btn.classList.toggle('active', isMasked);
+      btn.innerText = isMasked ? '👁️‍🗨️ 恢復釋義顯示' : '👁️ 遮蔽釋義自測';
+    }
+
+    document.querySelectorAll('.meaning').forEach(el => {
+      el.classList.toggle('masked', isMasked);
+      if (!isMasked) {
+        el.onclick = null;
+      } else {
+        el.onclick = () => el.classList.remove('masked');
+      }
+    });
+
+    showToast(isMasked ? '已開啟遮蔽自測（點擊卡片釋義即可翻開）' : '已恢復顯示中文釋義');
+  }
+
+  function playTTS(text, btnElement) {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    document.querySelectorAll('.btn-audio, .btn-audio-pill').forEach(b => b.classList.remove('playing'));
+
+    if (btnElement) {
+      btnElement.classList.add('playing');
+    }
+
+    showToast(`🔊 正在播放：${text} (${playbackRate}x)`);
+
+    const encoded = encodeURIComponent(text);
+    const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=th&q=${encoded}`;
+
+    const audio = new Audio();
+    currentAudio = audio;
+
+    // 設置 defaultPlaybackRate 並在各事件生命週期鎖定 playbackRate
+    audio.defaultPlaybackRate = playbackRate;
+    audio.src = audioUrl;
+    audio.playbackRate = playbackRate;
+
+    const enforceRate = () => {
+      if (audio.playbackRate !== playbackRate) {
+        audio.playbackRate = playbackRate;
+      }
+    };
+
+    audio.addEventListener('loadedmetadata', enforceRate);
+    audio.addEventListener('canplay', enforceRate);
+    audio.addEventListener('play', enforceRate);
+
+    const cleanup = () => {
+      if (btnElement) btnElement.classList.remove('playing');
+      if (currentAudio === audio) currentAudio = null;
+    };
+
+    audio.onended = cleanup;
+
+    audio.onerror = () => {
+      console.warn('Google TTS 載入受阻，自動切換至 Web Speech API 原生語音播放');
+      playWebSpeech(text, btnElement);
+    };
+
+    audio.play().then(() => {
+      enforceRate();
+    }).catch(e => {
+      console.warn('Google TTS 播放異常，切換至 Web Speech API:', e);
+      playWebSpeech(text, btnElement);
+    });
+  }
+
+  function playWebSpeech(text, btnElement) {
+    if (!('speechSynthesis' in window)) {
+      showToast('⚠️ 瀏覽器不支援語音播放');
+      if (btnElement) btnElement.classList.remove('playing');
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'th-TH';
+    utterance.rate = playbackRate;
+
+    const voices = window.speechSynthesis.getVoices();
+    const thaiVoice = voices.find(v => v.lang === 'th-TH' || v.lang.toLowerCase().includes('th'));
+    if (thaiVoice) {
+      utterance.voice = thaiVoice;
+    }
+
+    utterance.onend = () => {
+      if (btnElement) btnElement.classList.remove('playing');
+    };
+
+    utterance.onerror = (e) => {
+      console.error('Web Speech 播放錯誤:', e);
+      if (btnElement) btnElement.classList.remove('playing');
+      showToast('⚠️ 語音播放受阻，請檢查音效設定');
+    };
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.innerText = msg;
+    toast.style.display = 'flex';
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => {
+      toast.style.display = 'none';
+    }, 2000);
+  }
+
+  // === 6. 初始化 ===
+  window.addEventListener('DOMContentLoaded', () => {
+    updateRateUI();
+    renderConsonantGroup('mid', 'grid-mid', '中音', 'badge-mid');
+    renderConsonantGroup('high', 'grid-high', '高音', 'badge-high');
+    renderConsonantGroup('low', 'grid-low', '低音', 'badge-low');
+    renderVowels();
+  });
+</script>
+
+<!-- PWA 支援腳本 (Service Worker 註冊與安裝提示) -->
+<script src="pwa.js" defer></script>
+</body>
+</html>
