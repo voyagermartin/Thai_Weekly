@@ -279,7 +279,8 @@
     }
     .dot-mid { background: var(--accent-gold); box-shadow: 0 0 8px var(--accent-gold); }
     .dot-high { background: var(--primary-hover); box-shadow: 0 0 8px var(--primary); }
-    .dot-low { background: var(--accent-emerald); box-shadow: 0 0 8px var(--accent-emerald); }
+    .dot-low-single { background: var(--accent-emerald); box-shadow: 0 0 8px var(--accent-emerald); }
+    .dot-low-pair { background: #f472b6; box-shadow: 0 0 8px #f472b6; }
     .dot-vowel { background: var(--accent-sky); box-shadow: 0 0 8px var(--accent-sky); }
 
     /* Content Sections */
@@ -334,10 +335,15 @@
       color: #e9d5ff;
       border: 1px solid rgba(168, 85, 247, 0.45);
     }
-    .sec-tag-low {
+    .sec-tag-low-single {
       background: rgba(16, 185, 129, 0.15);
       color: #a7f3d0;
       border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .sec-tag-low-pair {
+      background: rgba(244, 114, 182, 0.15);
+      color: #fbcfe8;
+      border: 1px solid rgba(244, 114, 182, 0.42);
     }
     .sec-tag-vowel {
       background: rgba(56, 189, 248, 0.15);
@@ -352,6 +358,81 @@
       border-left: 3px solid var(--accent-gold);
       padding: 10px 16px;
       border-radius: 8px;
+    }
+
+    /* Mnemonic Banner (四大聲調記憶口訣橫幅) */
+    .mnemonic-banner {
+      background: linear-gradient(135deg, rgba(35, 23, 56, 0.92), rgba(13, 8, 20, 0.85));
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 12px rgba(245, 158, 11, 0.1);
+    }
+    .mnemonic-content {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .mnemonic-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+    }
+    .mnemonic-thai {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45em;
+      font-size: 24px;
+      font-weight: 600;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+    .mn-word {
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+    .mn-hl {
+      color: var(--text-thai);
+      font-weight: 800;
+      text-shadow: 0 0 10px rgba(253, 224, 71, 0.28);
+    }
+    .mnemonic-phonetic {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      font-style: italic;
+      line-height: 1.5;
+    }
+    .mnemonic-meaning {
+      font-size: 15px;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+    .btn-mnemonic-tts {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold-light);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .btn-mnemonic-tts:hover {
+      background: var(--accent-gold);
+      color: #0d0814;
+      box-shadow: 0 0 14px var(--gold-glow);
     }
 
     /* Thai No-Wrap Guard */
@@ -416,10 +497,15 @@
       border: 1px solid rgba(168, 85, 247, 0.5);
       color: #e9d5ff;
     }
-    .badge-low {
+    .badge-low-single {
       background: rgba(16, 185, 129, 0.16);
       border: 1px solid rgba(16, 185, 129, 0.48);
       color: #a7f3d0;
+    }
+    .badge-low-pair {
+      background: rgba(244, 114, 182, 0.16);
+      border: 1px solid rgba(244, 114, 182, 0.48);
+      color: #fbcfe8;
     }
 
     .letter-info {
@@ -524,7 +610,8 @@
       box-shadow: 0 0 14px var(--primary-glow);
     }
     .btn-audio-pill.playing,
-    .btn-audio.playing {
+    .btn-audio.playing,
+    .btn-mnemonic-tts.playing {
       animation: audioPulse 0.9s infinite alternate;
       background: var(--accent-gold);
       border-color: var(--accent-gold);
@@ -714,6 +801,9 @@
       .consonant-grid { grid-template-columns: 1fr; }
       .vowel-pairs-grid { grid-template-columns: 1fr; }
       .special-vowels-grid { grid-template-columns: 1fr; }
+      .mnemonic-banner { flex-direction: column; align-items: stretch; padding: 16px; }
+      .mnemonic-thai { font-size: 20px; }
+      .btn-mnemonic-tts { width: 100%; text-align: center; }
     }
   </style>
 </head>
@@ -740,8 +830,8 @@
     </div>
     <h1 class="mag-title">泰語中高低音字母與母音總表</h1>
     <p class="mag-subtitle">
-      完整收錄泰語 44 個子音（中音 9 字、高音 11 字、低音 24 字）與 28 個常用長短／複合／特殊母音。
-      每張卡片均內建雙引擎真人發音（支援 1.0x / 0.75x 速率記憶），可搭配「遮蔽釋義自測」隨時隨地強化泰文拼讀基礎。
+      完整收錄泰語 44 個子音（中音 9 字、高音 11 字、獨立低音 10 字、雙胞胎低音 14 字）與 28 個常用長短／複合／特殊母音。
+      四大音組均附泰國小學經典記憶口訣與整句朗讀，每張卡片皆內建雙引擎真人發音（支援 1.0x / 0.75x 速率記憶）與「遮蔽釋義自測」。
     </p>
   </div>
 
@@ -762,7 +852,8 @@
   <div class="anchor-bar" aria-label="章節快速跳轉">
     <a href="#sec-mid" class="anchor-pill"><span class="pill-dot dot-mid"></span> 中音子音 (9)</a>
     <a href="#sec-high" class="anchor-pill"><span class="pill-dot dot-high"></span> 高音子音 (11)</a>
-    <a href="#sec-low" class="anchor-pill"><span class="pill-dot dot-low"></span> 低音子音 (24)</a>
+    <a href="#sec-low-single" class="anchor-pill"><span class="pill-dot dot-low-single"></span> 獨立低音 (10)</a>
+    <a href="#sec-low-pair" class="anchor-pill"><span class="pill-dot dot-low-pair"></span> 雙胞胎低音 (14)</a>
     <a href="#sec-vowels" class="anchor-pill"><span class="pill-dot dot-vowel"></span> 常用母音總表 (28)</a>
   </div>
 
@@ -770,13 +861,29 @@
   <section id="sec-mid">
     <div class="sec-head">
       <div class="sec-title">
-        <span>🥇</span> 中音子音
+        中音子音
         <span class="sec-thai-sub">อักษรกลาง</span>
       </div>
       <span class="sec-tag sec-tag-mid">共 9 字｜可發完整 5 聲調</span>
     </div>
-    <div class="sec-note">
-      💡 <b>拼讀記憶口訣</b>：「ไก่ จิก เด็ก ตาย บน ปาก โอ่ง（小雞啄小孩死在缸口）」，中音子音最規律，搭配長母音無聲調符號時讀作第一聲（平調）。
+    <div class="mnemonic-banner">
+      <div class="mnemonic-content">
+        <div class="mnemonic-label">中音子音記憶口訣</div>
+        <div class="mnemonic-thai">
+          <span class="mn-word">ไ<span class="mn-hl">ก่</span></span>
+          <span class="mn-word"><span class="mn-hl">จิ</span>ก</span>
+          <span class="mn-word">เ<span class="mn-hl">ด็</span>ก</span>
+          <span class="mn-word"><span class="mn-hl">ต</span>าย</span>
+          <span class="mn-word">เ<span class="mn-hl">ด็</span>ก</span>
+          <span class="mn-word"><span class="mn-hl">ต</span>าย</span>
+          <span class="mn-word"><span class="mn-hl">บ</span>น</span>
+          <span class="mn-word"><span class="mn-hl">ป</span>าก</span>
+          <span class="mn-word">โ<span class="mn-hl">อ่</span>ง</span>
+        </div>
+        <div class="mnemonic-phonetic">gài jìk dèk dtaai dèk dtaai bon bpàak òong</div>
+        <div class="mnemonic-meaning">雞啄小孩死，小孩死在水缸口（其中 <span class="thai-nowrap">เด็ก</span> 與 <span class="thai-nowrap">ตาย</span> 各代表 <span class="thai-nowrap">ฎ/ด</span> 與 <span class="thai-nowrap">ฏ/ต</span> 兩組寫法）</div>
+      </div>
+      <button class="btn-mnemonic-tts" onclick="playTTS('ไก่ จิก เด็ก ตาย เด็ก ตาย บน ปาก โอ่ง', this)" title="朗讀中音子音記憶口訣">整句朗讀</button>
     </div>
     <div class="consonant-grid" id="grid-mid"></div>
   </section>
@@ -785,30 +892,90 @@
   <section id="sec-high">
     <div class="sec-head">
       <div class="sec-title">
-        <span>🏔️</span> 高音子音
+        高音子音
         <span class="sec-thai-sub">อักษรสูง</span>
       </div>
       <span class="sec-tag sec-tag-high">共 11 字｜無標調讀上升調</span>
     </div>
-    <div class="sec-note">
-      💡 <b>拼讀要點</b>：高音子音多為送氣音或擦音，搭配長母音且無聲調符號時自帶第五聲（上升調）；其中 <span class="thai-nowrap" style="color:var(--text-thai);font-weight:700;">ฃ</span> 為現代已廢止之古字。
+    <div class="mnemonic-banner">
+      <div class="mnemonic-content">
+        <div class="mnemonic-label">高音子音記憶口訣</div>
+        <div class="mnemonic-thai">
+          <span class="mn-word"><span class="mn-hl">ผี</span></span>
+          <span class="mn-word"><span class="mn-hl">ฝ</span>าก</span>
+          <span class="mn-word"><span class="mn-hl">ถุ</span>ง</span>
+          <span class="mn-word"><span class="mn-hl">ข้</span>าว</span>
+          <span class="mn-word"><span class="mn-hl">ส</span>าร</span>
+          <span class="mn-word">ใ<span class="mn-hl">ห้</span></span>
+          <span class="mn-word"><span class="mn-hl">ฉั</span>น</span>
+        </div>
+        <div class="mnemonic-phonetic">phǐi fàak thǔng khâao sǎan hâi chǎn</div>
+        <div class="mnemonic-meaning">鬼把白米袋託付給我（涵蓋同音異字 <span class="thai-nowrap">ถ/ฐ</span>、<span class="thai-nowrap">ข/ฃ</span>、<span class="thai-nowrap">ส/ศ/ษ</span>）</div>
+      </div>
+      <button class="btn-mnemonic-tts" onclick="playTTS('ผี ฝาก ถุง ข้าว สาร ให้ ฉัน', this)" title="朗讀高音子音記憶口訣">整句朗讀</button>
     </div>
     <div class="consonant-grid" id="grid-high"></div>
   </section>
 
-  <!-- 7. Section 3: 低音子音 (24) -->
-  <section id="sec-low">
+  <!-- 7. Section 3: 獨立低音子音 (10) -->
+  <section id="sec-low-single">
     <div class="sec-head">
       <div class="sec-title">
-        <span>🌊</span> 低音子音
-        <span class="sec-thai-sub">อักษรต่ำ</span>
+        獨立低音子音
+        <span class="sec-thai-sub">อักษรต่ำเดี่ยว</span>
       </div>
-      <span class="sec-tag sec-tag-low">共 24 字｜字數最多之核心組</span>
+      <span class="sec-tag sec-tag-low-single">共 10 字｜無對應高音雙胞胎</span>
     </div>
-    <div class="sec-note">
-      💡 <b>拼讀要點</b>：低音子音佔泰語字母過半，包含成對低音（可與高音配對）與單獨低音（需借前引字 <span class="thai-nowrap" style="color:var(--text-thai);font-weight:700;">ห</span> 轉高音）；其中 <span class="thai-nowrap" style="color:var(--text-thai);font-weight:700;">ฅ</span> 為現代已廢止之古字。
+    <div class="mnemonic-banner">
+      <div class="mnemonic-content">
+        <div class="mnemonic-label">獨立低音子音記憶口訣</div>
+        <div class="mnemonic-thai">
+          <span class="mn-word"><span class="mn-hl">งู</span></span>
+          <span class="mn-word">ให<span class="mn-hl">ญ่</span></span>
+          <span class="mn-word"><span class="mn-hl">น</span>อน</span>
+          <span class="mn-word">อ<span class="mn-hl">ยู่</span></span>
+          <span class="mn-word"><span class="mn-hl">ณ</span></span>
+          <span class="mn-word"><span class="mn-hl">ริ</span>ม</span>
+          <span class="mn-word"><span class="mn-hl">วั</span>ด</span>
+          <span class="mn-word">โ<span class="mn-hl">ม</span></span>
+          <span class="mn-word"><span class="mn-hl">ฬี</span></span>
+          <span class="mn-word">โ<span class="mn-hl">ล</span>ก</span>
+        </div>
+        <div class="mnemonic-phonetic">nguu yài nɔɔn yùu ná rim wát moo lii lôok</div>
+        <div class="mnemonic-meaning">大蛇睡在摩利羅寺旁</div>
+      </div>
+      <button class="btn-mnemonic-tts" onclick="playTTS('งู ใหญ่ นอน อยู่ ณ ริม วัด โม ฬี โลก', this)" title="朗讀獨立低音子音記憶口訣">整句朗讀</button>
     </div>
-    <div class="consonant-grid" id="grid-low"></div>
+    <div class="consonant-grid" id="grid-low-single"></div>
+  </section>
+
+  <!-- 8. Section 4: 雙胞胎低音子音 (14) -->
+  <section id="sec-low-pair">
+    <div class="sec-head">
+      <div class="sec-title">
+        雙胞胎低音子音
+        <span class="sec-thai-sub">อักษรต่ำคู่</span>
+      </div>
+      <span class="sec-tag sec-tag-low-pair">共 14 字｜與高音子音成對</span>
+    </div>
+    <div class="mnemonic-banner">
+      <div class="mnemonic-content">
+        <div class="mnemonic-label">雙胞胎低音子音記憶口訣</div>
+        <div class="mnemonic-thai">
+          <span class="mn-word"><span class="mn-hl">พ่</span>อ</span>
+          <span class="mn-word"><span class="mn-hl">ค้</span>า</span>
+          <span class="mn-word"><span class="mn-hl">ฟั</span>น</span>
+          <span class="mn-word"><span class="mn-hl">ท</span>อง</span>
+          <span class="mn-word"><span class="mn-hl">ซื้</span>อ</span>
+          <span class="mn-word"><span class="mn-hl">ช้</span>าง</span>
+          <span class="mn-word"><span class="mn-hl">ฮ่</span>อ</span>
+        </div>
+        <div class="mnemonic-phonetic">phɔ̂ɔ kháa fan thɔɔng sʉ́ʉ cháang hɔ̂ɔ</div>
+        <div class="mnemonic-meaning">金牙商人買了雲南象（涵蓋同音異字 <span class="thai-nowrap">พ/ภ</span>、<span class="thai-nowrap">ค/ฅ/ฆ</span>、<span class="thai-nowrap">ท/ธ/ฑ/ฒ</span>、<span class="thai-nowrap">ช/ฌ</span>）</div>
+      </div>
+      <button class="btn-mnemonic-tts" onclick="playTTS('พ่อ ค้า ฟัน ทอง ซื้อ ช้าง ฮ่อ', this)" title="朗讀雙胞胎低音子音記憶口訣">整句朗讀</button>
+    </div>
+    <div class="consonant-grid" id="grid-low-pair"></div>
   </section>
 
   <!-- 8. Section 4: 常用母音總表 (28) -->
@@ -854,42 +1021,44 @@
       { char: 'อ', name: 'ออ อ่าง', word: 'อ่าง', phonetic: 'o ang', wordPhonetic: 'àang', meaning: '水盆' }
     ],
     high: [
-      { char: 'ข', name: 'ขอ ไข่', word: 'ไข่', phonetic: 'kho khai', wordPhonetic: 'khài', meaning: '蛋' },
-      { char: 'ฃ', name: 'ฃอ ขวด', ttsName: 'ขอ ขวด', word: 'ขวด', phonetic: 'kho khuat', wordPhonetic: 'khùat', meaning: '瓶子（古字）' },
-      { char: 'ฉ', name: 'ฉอ ฉิ่ง', word: 'ฉิ่ง', phonetic: 'cho ching', wordPhonetic: 'chìng', meaning: '響鈸' },
-      { char: 'ฐ', name: 'ฐอ ฐาน', word: 'ฐาน', phonetic: 'tho than', wordPhonetic: 'thăan', meaning: '底座' },
-      { char: 'ถ', name: 'ถอ ถุง', word: 'ถุง', phonetic: 'tho thung', wordPhonetic: 'thŭng', meaning: '袋子' },
       { char: 'ผ', name: 'ผอ ผึ้ง', word: 'ผึ้ง', phonetic: 'pho phueng', wordPhonetic: 'phûeng', meaning: '蜜蜂' },
       { char: 'ฝ', name: 'ฝอ ฝา', word: 'ฝา', phonetic: 'fo fa', wordPhonetic: 'făa', meaning: '蓋子' },
+      { char: 'ถ', name: 'ถอ ถุง', word: 'ถุง', phonetic: 'tho thung', wordPhonetic: 'thŭng', meaning: '袋子' },
+      { char: 'ฐ', name: 'ฐอ ฐาน', word: 'ฐาน', phonetic: 'tho than', wordPhonetic: 'thăan', meaning: '底座' },
+      { char: 'ข', name: 'ขอ ไข่', word: 'ไข่', phonetic: 'kho khai', wordPhonetic: 'khài', meaning: '蛋' },
+      { char: 'ฃ', name: 'ฃอ ขวด', ttsName: 'ขอ ขวด', word: 'ขวด', phonetic: 'kho khuat', wordPhonetic: 'khùat', meaning: '瓶子（古字）' },
+      { char: 'ส', name: 'สอ เสือ', word: 'เสือ', phonetic: 'so suea', wordPhonetic: 'sŭea', meaning: '老虎' },
       { char: 'ศ', name: 'ศอ ศาลา', word: 'ศาลา', phonetic: 'so sala', wordPhonetic: 'săa-laa', meaning: '涼亭' },
       { char: 'ษ', name: 'ษอ ฤๅษี', word: 'ฤๅษี', phonetic: 'so ruesi', wordPhonetic: 'rue-sĭi', meaning: '隱士' },
-      { char: 'ส', name: 'สอ เสือ', word: 'เสือ', phonetic: 'so suea', wordPhonetic: 'sŭea', meaning: '老虎' },
-      { char: 'ห', name: 'หอ หีบ', word: 'หีบ', phonetic: 'ho hip', wordPhonetic: 'hìip', meaning: '箱子' }
+      { char: 'ห', name: 'หอ หีบ', word: 'หีบ', phonetic: 'ho hip', wordPhonetic: 'hìip', meaning: '箱子' },
+      { char: 'ฉ', name: 'ฉอ ฉิ่ง', word: 'ฉิ่ง', phonetic: 'cho ching', wordPhonetic: 'chìng', meaning: '響鈸' }
     ],
-    low: [
+    lowSingle: [
+      { char: 'ง', name: 'งอ งู', word: 'งู', phonetic: 'ngo ngu', wordPhonetic: 'nguu', meaning: '蛇' },
+      { char: 'ญ', name: 'ญอ หญิง', word: 'หญิง', phonetic: 'yo ying', wordPhonetic: 'yĭng', meaning: '女性' },
+      { char: 'น', name: 'นอ หนู', word: 'หนู', phonetic: 'no nu', wordPhonetic: 'nŭu', meaning: '老鼠' },
+      { char: 'ย', name: 'ยอ ยักษ์', word: 'ยักษ์', phonetic: 'yo yak', wordPhonetic: 'yák', meaning: '夜叉（守護神）' },
+      { char: 'ณ', name: 'ณอ เณร', word: 'เณร', phonetic: 'no nen', wordPhonetic: 'neen', meaning: '小沙彌' },
+      { char: 'ร', name: 'รอ เรือ', word: 'เรือ', phonetic: 'ro ruea', wordPhonetic: 'ruea', meaning: '船' },
+      { char: 'ว', name: 'วอ แหวน', word: 'แหวน', phonetic: 'wo waen', wordPhonetic: 'wăen', meaning: '戒指' },
+      { char: 'ม', name: 'มอ ม้า', word: 'ม้า', phonetic: 'mo ma', wordPhonetic: 'máa', meaning: '馬' },
+      { char: 'ฬ', name: 'ฬอ จุฬา', word: 'จุฬา', phonetic: 'lo chula', wordPhonetic: 'chù-laa', meaning: '風箏' },
+      { char: 'ล', name: 'ลอ ลิง', word: 'ลิง', phonetic: 'lo ling', wordPhonetic: 'ling', meaning: '猴子' }
+    ],
+    lowPair: [
+      { char: 'พ', name: 'พอ พาน', word: 'พาน', phonetic: 'pho phan', wordPhonetic: 'phaan', meaning: '高腳托盤' },
+      { char: 'ภ', name: 'ภอ สำเภา', word: 'สำเภา', phonetic: 'pho samphao', wordPhonetic: 'săm-phao', meaning: '帆船' },
       { char: 'ค', name: 'คอ ควาย', word: 'ควาย', phonetic: 'kho khwai', wordPhonetic: 'khwaai', meaning: '水牛' },
       { char: 'ฅ', name: 'ฅอ คน', ttsName: 'คอ คน', word: 'คน', phonetic: 'kho khon', wordPhonetic: 'khon', meaning: '人（古字）' },
       { char: 'ฆ', name: 'ฆอ ระฆัง', word: 'ระฆัง', phonetic: 'kho rakhang', wordPhonetic: 'rá-khang', meaning: '鐘' },
-      { char: 'ง', name: 'งอ งู', word: 'งู', phonetic: 'ngo ngu', wordPhonetic: 'nguu', meaning: '蛇' },
-      { char: 'ช', name: 'ชอ ช้าง', word: 'ช้าง', phonetic: 'cho chang', wordPhonetic: 'cháang', meaning: '大象' },
-      { char: 'ซ', name: 'ซอ โซ่', word: 'โซ่', phonetic: 'so so', wordPhonetic: 'sôo', meaning: '鎖鏈' },
-      { char: 'ฌ', name: 'ฌอ เฌอ', word: 'เฌอ', phonetic: 'cho choe', wordPhonetic: 'choe', meaning: '樹木' },
-      { char: 'ญ', name: 'ญอ หญิง', word: 'หญิง', phonetic: 'yo ying', wordPhonetic: 'yĭng', meaning: '女性' },
-      { char: 'ฑ', name: 'ฑอ มณโฑ', word: 'มณโฑ', phonetic: 'tho montho', wordPhonetic: 'mon-thoo', meaning: '曼陀（神話人物）' },
-      { char: 'ฒ', name: 'ฒอ ผู้เฒ่า', word: 'ผู้เฒ่า', phonetic: 'tho phuthao', wordPhonetic: 'phûu-thâo', meaning: '老人' },
-      { char: 'ณ', name: 'ณอ เณร', word: 'เณร', phonetic: 'no nen', wordPhonetic: 'neen', meaning: '小沙彌' },
+      { char: 'ฟ', name: 'ฟอ ฟัน', word: 'ฟัน', phonetic: 'fo fan', wordPhonetic: 'fan', meaning: '牙齒' },
       { char: 'ท', name: 'ทอ ทหาร', word: 'ทหาร', phonetic: 'tho thahan', wordPhonetic: 'thá-hăan', meaning: '軍人' },
       { char: 'ธ', name: 'ธอ ธง', word: 'ธง', phonetic: 'tho thong', wordPhonetic: 'thong', meaning: '旗幟' },
-      { char: 'น', name: 'นอ หนู', word: 'หนู', phonetic: 'no nu', wordPhonetic: 'nŭu', meaning: '老鼠' },
-      { char: 'พ', name: 'พอ พาน', word: 'พาน', phonetic: 'pho phan', wordPhonetic: 'phaan', meaning: '高腳托盤' },
-      { char: 'ฟ', name: 'ฟอ ฟัน', word: 'ฟัน', phonetic: 'fo fan', wordPhonetic: 'fan', meaning: '牙齒' },
-      { char: 'ภ', name: 'ภอ สำเภา', word: 'สำเภา', phonetic: 'pho samphao', wordPhonetic: 'săm-phao', meaning: '帆船' },
-      { char: 'ม', name: 'มอ ม้า', word: 'ม้า', phonetic: 'mo ma', wordPhonetic: 'máa', meaning: '馬' },
-      { char: 'ย', name: 'ยอ ยักษ์', word: 'ยักษ์', phonetic: 'yo yak', wordPhonetic: 'yák', meaning: '夜叉（守護神）' },
-      { char: 'ร', name: 'รอ เรือ', word: 'เรือ', phonetic: 'ro ruea', wordPhonetic: 'ruea', meaning: '船' },
-      { char: 'ล', name: 'ลอ ลิง', word: 'ลิง', phonetic: 'lo ling', wordPhonetic: 'ling', meaning: '猴子' },
-      { char: 'ว', name: 'วอ แหวน', word: 'แหวน', phonetic: 'wo waen', wordPhonetic: 'wăen', meaning: '戒指' },
-      { char: 'ฬ', name: 'ฬอ จุฬา', word: 'จุฬา', phonetic: 'lo chula', wordPhonetic: 'chù-laa', meaning: '風箏' },
+      { char: 'ฑ', name: 'ฑอ มณโฑ', word: 'มณโฑ', phonetic: 'tho montho', wordPhonetic: 'mon-thoo', meaning: '曼陀（神話人物）' },
+      { char: 'ฒ', name: 'ฒอ ผู้เฒ่า', word: 'ผู้เฒ่า', phonetic: 'tho phuthao', wordPhonetic: 'phûu-thâo', meaning: '老人' },
+      { char: 'ซ', name: 'ซอ โซ่', word: 'โซ่', phonetic: 'so so', wordPhonetic: 'sôo', meaning: '鎖鏈' },
+      { char: 'ช', name: 'ชอ ช้าง', word: 'ช้าง', phonetic: 'cho chang', wordPhonetic: 'cháang', meaning: '大象' },
+      { char: 'ฌ', name: 'ฌอ เฌอ', word: 'เฌอ', phonetic: 'cho choe', wordPhonetic: 'choe', meaning: '樹木' },
       { char: 'ฮ', name: 'ฮอ นกฮูก', word: 'นกฮูก', phonetic: 'ho nokhuk', wordPhonetic: 'nók-hûuk', meaning: '貓頭鷹' }
     ]
   };
@@ -1143,7 +1312,7 @@
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
-    document.querySelectorAll('.btn-audio, .btn-audio-pill').forEach(b => b.classList.remove('playing'));
+    document.querySelectorAll('.btn-audio, .btn-audio-pill, .btn-mnemonic-tts').forEach(b => b.classList.remove('playing'));
 
     if (btnElement) {
       btnElement.classList.add('playing');
@@ -1239,7 +1408,8 @@
     updateRateUI();
     renderConsonantGroup('mid', 'grid-mid', '中音', 'badge-mid');
     renderConsonantGroup('high', 'grid-high', '高音', 'badge-high');
-    renderConsonantGroup('low', 'grid-low', '低音', 'badge-low');
+    renderConsonantGroup('lowSingle', 'grid-low-single', '獨立低音', 'badge-low-single');
+    renderConsonantGroup('lowPair', 'grid-low-pair', '雙胞胎低音', 'badge-low-pair');
     renderVowels();
   });
 </script>
