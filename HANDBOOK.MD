@@ -1,6 +1,6 @@
 # Thai_Weekly (泰語學習週報自動化系統) 專案協作手冊
 
-> **專案版本**：v3.7 (主題防疲乏冷卻期 ✕ 真實地標品牌搭配 ✕ 生詞 100% 絕對去重版) ｜ **更新日期**：2026-11-25  
+> **專案版本**：v3.9 (字母母音總表與四大聲調口訣 ✕ 逐音節音標校驗防呆版) ｜ **更新日期**：2026-12-14  
 > **線上站點**：[Thai_Weekly GitHub Pages](https://voyagermartin.github.io/Thai_Weekly/) ｜ **維護者**：Martin × Antigravity × Gemini API  
 
 ---
@@ -35,7 +35,7 @@ flowchart TD
         GViz["GViz API (&headers=1) 讀取試算表"] --> PWA
         PWA --> Reader
         Reader --> Anatomy["即時說文解字查詢 (action: analyze_word)"]
-        Anatomy --> WebApp["GAS Web App (@27, ANYONE_ANONYMOUS)"]
+        Anatomy --> WebApp["GAS Web App (@28, ANYONE_ANONYMOUS)"]
         WebApp --> GeminiLive["Gemini 雙模型備援構詞剖析"]
         GeminiLive --> AnatomyUI["動態展開紫金卡片與雙引擎 TTS 發音"]
     end
@@ -121,7 +121,7 @@ Thai_Weekly/
 ## 4. Google Apps Script 後端中樞與安全防禦
 
 * **Script ID**：[`1fJ_JIB0aET_pLwDOJasv47YzSBn3xk7NhW3h96919NRd2opJpq-VOOmA`](https://script.google.com/home/projects/1fJ_JIB0aET_pLwDOJasv47YzSBn3xk7NhW3h96919NRd2opJpq-VOOmA/edit)
-* **Web App 端點**：`https://script.google.com/macros/s/AKfycbxiY6t8K_BmB2oRWhbi7UZCHpN1Blmd1BEH8APe3PW6gXCKX2XcNYHcDZhZfMZtifi4/exec`（部署權限：`ANYONE_ANONYMOUS`，免登入匿名跨域連線；目前版本：`@27`）
+* **Web App 端點**：`https://script.google.com/macros/s/AKfycbxiY6t8K_BmB2oRWhbi7UZCHpN1Blmd1BEH8APe3PW6gXCKX2XcNYHcDZhZfMZtifi4/exec`（部署權限：`ANYONE_ANONYMOUS`，免登入匿名跨域連線；目前版本：`@28`）
 * **零暴露 API 金鑰防禦**：全專案 0 硬編碼金鑰。金鑰保存在雲端 `ScriptProperties`，透過試算表上方「🚀 週報自動化控制台」選單互動式寫入。
 * **核心後端函式**：
   - `weeklyAutoPublish()`：每週六 09:00 時間驅動排程觸發。具備**防主題疲乏冷卻期（大領域嚴禁連續2~3週重複）**、**真實品牌/地標搭配（如 BOOTS日常藥妝、清邁夜市小吃、小七熟食代辦、水上渡輪）**與**核心單字 100% 絕對去重**機制：出刊前自動讀取 `Issues` 歷史標題供切換全新垂直子情境與地點，並讀取 `Vocab` 已出單字集合注入 Prompt 作為嚴格黑名單，強制生詞零重複；產出當期教材寫入四大分頁、更新下期預告並寄發導讀信。
@@ -147,6 +147,7 @@ Thai_Weekly/
 - [x] **v3.6**：實作「歷史主題防重護欄」與「核心單字去重黑名單機制」；建立 7 大生活與商務情境輪調矩陣，徹底終結觀光四寶（點餐/交通/住宿/SPA）無限循環；重置 26w48 預告主題為「曼谷文創市集與生活選物挖寶」，GAS Web App 部署至版本 `@25`；首頁 Spotlight、Recent Grid 與歸檔手風琴全數同步至 26w47（共 7 期）。
 - [x] **v3.7**：重構出刊 Prompt 之「螺旋式主題深耕準則」：確立「防主題疲乏冷卻期（大領域嚴禁連續 2~3 週重複）」、「真實品牌地標搭配（如 BOOTS日常藥妝、清邁夜市小吃、小七熟食代辦、水上渡輪）」與「核心單字 100% 嚴格去重黑名單」三重機制；GAS Web App 部署至版本 `@27`。
 - [x] **v3.8**：新增獨立互動頁 `alphabet.html`（泰語中高低音字母與母音總表）並於 `index.html`、`lesson.html` 導覽列整合入口；收錄 44 子音（中音 9、高音 11、獨立低音 10、雙胞胎低音 14）與 28 母音，內建泰國小學四大聲調記憶口訣橫幅、整句雙引擎 TTS 朗讀與遮蔽自測。
+- [x] **v3.9**：強化 `gas/Code.gs` 所有 Gemini Prompt 之泰語羅馬拼音「逐音節強制校驗規範」（音節對齊與中高低音組聲調演算檢核），新增 `fixPhoneticPhuuDooiSaan()` 並原地部署 GAS Web App 至 `@28`，同步修正 `Thai_Weekly_DB` `26w50` 期 `ผู้โดยสาร` 音標錯誤（`phûu-doo-yàan` ➔ `phûu-dooi-sǎan`）。
 
 ---
 

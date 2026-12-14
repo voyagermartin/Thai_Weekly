@@ -18,6 +18,14 @@ const RECIPIENTS = [
   { name: "昌哥", email: "tienzitw@yahoo.com.tw", greeting: "早安 昌哥！" }
 ];
 
+const THAI_PHONETIC_RULES = `【泰語羅馬拼音（phonetic）逐音節強制校驗規範（🚨 嚴格遵守，杜絕跨音節漏字與聲調幻覺）】：
+1. 【音節對齊原則（Syllable-by-Syllable Alignment）】：
+   - 生成所有泰文單字、句型、文法例句、詞素拆解與衍生詞之羅馬拼音（phonetic）時，必須嚴格按照泰文字彙的實際發音音節逐一對應，並以連字號 "-" 分隔音節（例如：ผู้-โดย-สาร ➔ phûu-dooi-sǎan）。
+   - **嚴禁跳過中間音節、遺漏半母音滑音（如 -oi, -ai, -ao, -ia, -ʉa, -ua）或憑空捏造不存在的子音**（例如嚴禁將 ผู้โดยสาร 錯拼為 phûu-doo-yàan，正確必須為 phûu-dooi-sǎan）。
+2. 【聲調符號與子音音組檢核】：
+   - 聲調標記（中調無符號、低調 à、降調 â、高調 á、升調 ǎ）必須嚴格依據該音節首子音所屬音組（中音 / 高音 / 低音）、母音長短、聲調符號及尾音清濁進行演算，不可隨意標註。
+   - 輸出前必須逐詞校驗，確保泰文原字（thai）與羅馬拼音（phonetic）的音節數量與實際發音高度一致。`;
+
 /**
  * 試算表開啟時自動建立頂部自訂控制台選單
  */
@@ -32,6 +40,7 @@ function onOpen() {
     .addItem("🧩 自動補齊歷史單字說文解字 (Auto-Backfill)", "menuBackfillAnatomy")
     .addItem("🎨 更新 26w48 預告主題為文創市集（防重版）", "updateUpcomingIssue26w48")
     .addItem("🔧 修正預告期數週數與日期 (26w47)", "fixUpcomingAndWeekIssue")
+    .addItem("🔤 修正資料庫 ผู้โดยสาร 音標錯誤", "fixPhoneticPhuuDooiSaan")
     .addItem("🔑 寫入/更新 GEMINI_API_KEY 至指令碼屬性", "setScriptProperties")
     .addToUi();
 }
@@ -100,6 +109,10 @@ function doGet(e) {
       const res = fixUpcomingAndWeekIssue();
       return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
     }
+    if (e.parameter.action === "fix_phonetic") {
+      const res = fixPhoneticPhuuDooiSaan();
+      return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
+    }
   }
   const prop = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
   return ContentService.createTextOutput(JSON.stringify({
@@ -120,6 +133,9 @@ function doPost(e) {
       return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
     } else if (action === "clean_memos") {
       const res = cleanExistingMemos();
+      return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
+    } else if (action === "fix_phonetic") {
+      const res = fixPhoneticPhuuDooiSaan();
       return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
 
     } else if (action === "init_vocab_anatomy" || action === "backfill_anatomy") {
@@ -545,6 +561,8 @@ ${pastVocabsText}
      - extensions：2~3 個同字根之實用高頻派生詞（包含 thai, phonetic, meaning）。
   2. 【純外來語與單一字根嚴禁拆解】：純音譯外來語（如 คีย์การ์ด Key card、มิเตอร์ Meter）或單一獨立字根詞（如 แพ้、นวด、เบา、แรง），breakdown 與 extensions 一律回傳空陣列 []。
 
+${THAI_PHONETIC_RULES}
+
 請直接回傳合法的 JSON 格式，不要包含額外文字：
 {
   "issue_code": "${upcomingIssue.code}",
@@ -792,6 +810,8 @@ function callGeminiBatchAnatomy(vocabItems) {
    - 純外來語音譯詞（如 คีย์การ์ด Key card, มิเตอร์ Meter）或單一字根詞（如 แพ้, นวด, เบา, แรง），其 breakdown 與 extensions 一律填入空陣列 []。
 3. 【文字規範】：必須嚴格使用「台灣繁體中文」，嚴禁使用簡體字！
 
+${THAI_PHONETIC_RULES}
+
 【待分析單字清單】：
 ${JSON.stringify(vocabItems.map(v => ({ thai: v.thai, phonetic: v.phonetic, meaning: v.meaning })), null, 2)}
 
@@ -877,6 +897,8 @@ function analyzeSingleWord(word) {
    - 凡由兩個以上具獨立意義之詞素組合而成的複合詞、動賓片語、偏正詞組（如：ยาแก้ปวด, คืนภาษี, ห้องเตียงเดี่ยว, แอร์ไม่เย็น 等），請拆解各詞素並列出延伸派生詞。
    - 若為純外來語音譯詞（如 คีย์การ์ด Key card, มิเตอร์ Meter）或單一字根詞（如 แพ้, นวด, เบา, แรง），breakdown 與 extensions 請回傳空陣列 []，並在 note 或 meaning 中簡短說明其構詞特點（例如：純外來語音譯詞，或單一獨立字根不可分割）。
 2. 【文字規範】：必須嚴格使用「台灣繁體中文」，嚴禁使用簡體字！
+
+${THAI_PHONETIC_RULES}
 
 請直接回傳合法的 JSON 物件，格式如下：
 {
@@ -1055,4 +1077,99 @@ function updateUpcomingIssue26w48() {
     } catch(e) {}
   }
   return { status: "success", msg: msg, updated: found };
+}
+
+/**
+ * 一次性掃描並修正資料庫中 ผู้โดยสาร 對應之錯誤羅馬拼音：
+ * phûu-doo-yàan ➔ phûu-dooi-sǎan
+ * 涵蓋 Vocab（phonetic、breakdown_json、extensions_json）、Sentences（phonetic）與 Grammar（examples_json）
+ */
+function fixPhoneticPhuuDooiSaan() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const wrongRegex = /phûu-doo-yàan/gi;
+  const correctPhonetic = "phûu-dooi-sǎan";
+  const targetThai = "ผู้โดยสาร";
+  const details = [];
+
+  // 1. 掃描 Vocab（欄 3: thai, 欄 4: phonetic, 欄 6: breakdown_json, 欄 7: extensions_json）
+  const sheetVocab = ss.getSheetByName("Vocab");
+  if (sheetVocab) {
+    const data = sheetVocab.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      const issueCode = String(data[i][0] || "").trim();
+      const thai = String(data[i][2] || "");
+      const phonetic = String(data[i][3] || "");
+      const breakdownJson = String(data[i][5] || "");
+      const extensionsJson = String(data[i][6] || "");
+
+      if (thai.indexOf(targetThai) !== -1 && wrongRegex.test(phonetic)) {
+        wrongRegex.lastIndex = 0;
+        const fixed = phonetic.replace(wrongRegex, correctPhonetic);
+        sheetVocab.getRange(i + 1, 4).setValue(fixed);
+        details.push({ sheet: "Vocab", row: i + 1, col: "D (phonetic)", issue: issueCode, before: phonetic, after: fixed });
+      }
+      wrongRegex.lastIndex = 0;
+
+      if (breakdownJson && wrongRegex.test(breakdownJson)) {
+        wrongRegex.lastIndex = 0;
+        const fixed = breakdownJson.replace(wrongRegex, correctPhonetic);
+        sheetVocab.getRange(i + 1, 6).setValue(fixed);
+        details.push({ sheet: "Vocab", row: i + 1, col: "F (breakdown_json)", issue: issueCode });
+      }
+      wrongRegex.lastIndex = 0;
+
+      if (extensionsJson && wrongRegex.test(extensionsJson)) {
+        wrongRegex.lastIndex = 0;
+        const fixed = extensionsJson.replace(wrongRegex, correctPhonetic);
+        sheetVocab.getRange(i + 1, 7).setValue(fixed);
+        details.push({ sheet: "Vocab", row: i + 1, col: "G (extensions_json)", issue: issueCode });
+      }
+      wrongRegex.lastIndex = 0;
+    }
+  }
+
+  // 2. 掃描 Sentences（欄 3: thai, 欄 4: phonetic）
+  const sheetSentences = ss.getSheetByName("Sentences");
+  if (sheetSentences) {
+    const data = sheetSentences.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      const issueCode = String(data[i][0] || "").trim();
+      const thai = String(data[i][2] || "");
+      const phonetic = String(data[i][3] || "");
+      if (thai.indexOf(targetThai) !== -1 && wrongRegex.test(phonetic)) {
+        wrongRegex.lastIndex = 0;
+        const fixed = phonetic.replace(wrongRegex, correctPhonetic);
+        sheetSentences.getRange(i + 1, 4).setValue(fixed);
+        details.push({ sheet: "Sentences", row: i + 1, col: "D (phonetic)", issue: issueCode, before: phonetic, after: fixed });
+      }
+      wrongRegex.lastIndex = 0;
+    }
+  }
+
+  // 3. 掃描 Grammar（欄 5: examples_json）
+  const sheetGrammar = ss.getSheetByName("Grammar");
+  if (sheetGrammar) {
+    const data = sheetGrammar.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      const issueCode = String(data[i][0] || "").trim();
+      const examplesJson = String(data[i][4] || "");
+      if (examplesJson.indexOf(targetThai) !== -1 && wrongRegex.test(examplesJson)) {
+        wrongRegex.lastIndex = 0;
+        const fixed = examplesJson.replace(wrongRegex, correctPhonetic);
+        sheetGrammar.getRange(i + 1, 5).setValue(fixed);
+        details.push({ sheet: "Grammar", row: i + 1, col: "E (examples_json)", issue: issueCode });
+      }
+      wrongRegex.lastIndex = 0;
+    }
+  }
+
+  SpreadsheetApp.flush();
+  const msg = "音標修正完成！共更正 " + details.length + " 筆資料（phûu-doo-yàan ➔ phûu-dooi-sǎan）。";
+  Logger.log(msg);
+  if (SpreadsheetApp.getUi) {
+    try {
+      SpreadsheetApp.getUi().alert("音標修正完成", msg, SpreadsheetApp.getUi().ButtonSet.OK);
+    } catch (e) {}
+  }
+  return { status: "success", msg: msg, updatedCount: details.length, details: details };
 }
