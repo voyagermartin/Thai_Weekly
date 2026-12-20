@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 關鍵：防止向外部資源傳遞 Referer -->
+  <meta name="referrer" content="no-referrer">
+  <title>時間、數字與泰曆換算（เวลา ตัวเลข และ พ.ศ.）｜泰語學習週報</title>
+  <!-- PWA & Mobile Web Meta -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d0814">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="泰語週報">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    :root {
+      /* 背景層次：泰國皇室紫金風 (暹羅暗夜紫與大皇宮金箔) */
+      --bg-base: #0d0814;          /* 暹羅暗夜紫底 */
+      --bg-surface: #170f24;       /* 皇室深紫表層 */
+      --bg-card: #231738;          /* 帝王紫卡片背景 */
+      --bg-card-hover: #2f1f4a;    /* 卡片懸浮高光 */
+      --border: #443063;           /* 沉穩紫金邊框 */
+      --border-accent: #f59e0b;    /* 泰皇金箔高光邊框 */
+
+      /* 皇家金色系統 */
+      --accent-gold: #f59e0b;       /* 泰皇金箔金 */
+      --accent-gold-light: #fde68a; /* 亮香檳金 */
+      --text-thai: #fde047;         /* 泰文字級專屬金色 */
+      --gold-glow: rgba(245, 158, 11, 0.28);
+
+      /* 皇室紫色系統 */
+      --primary: #a855f7;          /* 皇家紫羅蘭色 */
+      --primary-hover: #c084fc;    /* 亮紫高光 */
+      --primary-glow: rgba(168, 85, 247, 0.3);
+
+      /* 文字與中性色 */
+      --text-main: #f8fafc;        /* 象牙白主文字 */
+      --text-muted: #a78bfa;       /* 柔紫灰輔助次要文字 */
+      --accent-red: #f43f5e;
+      --accent-emerald: #10b981;
+      --accent-sky: #38bdf8;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.7;
+      font-size: 17.5px;
+      padding: 24px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+    @media (min-width: 1400px) {
+      .container {
+        max-width: 1240px;
+      }
+    }
+
+    /* Top Navigation Bar */
+    nav {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 14px;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 20px;
+      color: #ffffff;
+      text-decoration: none;
+    }
+    .brand-icon {
+      background: linear-gradient(135deg, #7e22ce, #a855f7);
+      box-shadow: 0 0 10px var(--primary-glow);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 20px;
+      border-radius: 10px;
+      font-size: 15.5px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .nav-btn:hover {
+      background: var(--bg-card-hover);
+      color: #ffffff;
+      border-color: var(--accent-gold);
+    }
+    .btn-pwa-install {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(168, 85, 247, 0.2));
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold-light);
+    }
+    .btn-pwa-install:hover {
+      background: var(--accent-gold);
+      color: #0d0814;
+      box-shadow: 0 0 12px var(--gold-glow);
+    }
+
+    /* Hero Banner */
+    .mag-header {
+      background: linear-gradient(135deg, #170f24 0%, #2e1065 60%, #451a03 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 36px;
+      margin-bottom: 24px;
+      box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.7), 0 0 24px rgba(245, 158, 11, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+    .mag-header::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #f59e0b, #fde68a, #d97706);
+    }
+    .mag-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      letter-spacing: 1px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+    .mag-tag-vol {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      padding: 5px 14px;
+      border-radius: 6px;
+    }
+    .mag-title {
+      font-size: 34px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.35;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+    .mag-title-thai {
+      color: var(--text-thai);
+      font-size: 26px;
+      font-weight: 700;
+      white-space: nowrap;
+      word-break: keep-all;
+      margin-left: 8px;
+    }
+    .mag-subtitle {
+      font-size: 17.5px;
+      color: #e2e8f0;
+      line-height: 1.75;
+      max-width: 920px;
+    }
+
+    /* Interactive Buddhist Era Converter Widget */
+    .converter-wrap {
+      background: var(--bg-surface);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      border-radius: 20px;
+      padding: 24px 26px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(245, 158, 11, 0.1);
+    }
+    .converter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .converter-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--accent-gold-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .converter-formula-pill {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-thai);
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .converter-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+    }
+    .conv-field {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .conv-field:focus-within {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 14px var(--gold-glow);
+    }
+    .conv-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--accent-gold-light);
+    }
+    .conv-label-thai {
+      color: var(--text-thai);
+      font-size: 15px;
+      white-space: nowrap;
+    }
+    .conv-input {
+      width: 100%;
+      background: rgba(13, 8, 20, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 800;
+      padding: 10px 14px;
+      outline: none;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .conv-input:focus {
+      border-color: var(--accent-gold);
+      background: rgba(13, 8, 20, 1);
+    }
+    .conv-input-be {
+      color: var(--text-thai);
+    }
+    .conv-swap-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: var(--accent-gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .converter-foot {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14.5px;
+      color: #cbd5e1;
+      background: rgba(13, 8, 20, 0.52);
+      border-left: 3px solid var(--accent-gold);
+      padding: 10px 14px;
+      border-radius: 8px;
+    }
+    .btn-reset-year {
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #e9d5ff;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-reset-year:hover {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    /* Filter Pills Bar */
+    .filter-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 22px;
+      margin-bottom: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .filter-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+    .filter-pill:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold-light);
+    }
+    .filter-pill.active {
+      background: linear-gradient(135deg, #a855f7, #7e22ce);
+      border-color: var(--primary-hover);
+      color: #ffffff;
+      box-shadow: 0 0 14px var(--primary-glow);
+    }
+    .filter-count {
+      font-size: 12.5px;
+      background: rgba(13, 8, 20, 0.45);
+      padding: 1px 8px;
+      border-radius: 999px;
+      color: var(--accent-gold-light);
+    }
+    .filter-pill.active .filter-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+    .filter-status {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Content Sections */
+    section.content-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px 28px;
+      margin-bottom: 26px;
+    }
+    section.content-section.hidden {
+      display: none;
+    }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+    .sec-title {
+      font-size: 23px;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: 0.4px;
+    }
+    .sec-tag {
+      font-size: 13.5px;
+      padding: 5px 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .tag-time {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.42);
+    }
+    .tag-months {
+      background: rgba(56, 189, 248, 0.15);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .tag-days {
+      background: rgba(16, 185, 129, 0.15);
+      color: #a7f3d0;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .tag-numbers {
+      background: rgba(168, 85, 247, 0.18);
+      color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+    }
+
+    /* Callout / Rule Reminder Box */
+    .rule-box {
+      background: linear-gradient(135deg, rgba(35, 23, 56, 0.9), rgba(13, 8, 20, 0.85));
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rule-box-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent-gold-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rule-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 15.5px;
+      color: #e2e8f0;
+      line-height: 1.65;
+    }
+    .rule-list li {
+      padding-left: 18px;
+      position: relative;
+    }
+    .rule-list li::before {
+      content: "•";
+      color: var(--accent-gold);
+      font-weight: 900;
+      position: absolute;
+      left: 0;
+    }
+    .thai-hl {
+      color: var(--text-thai);
+      font-weight: 700;
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+    .phonetic-inline {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 14.5px;
+    }
+
+    /* Month Suffix Mnemonic Pills */
+    .suffix-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 4px;
+    }
+    .suffix-card {
+      background: rgba(13, 8, 20, 0.62);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .suffix-thai {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-thai);
+      white-space: nowrap;
+    }
+    .suffix-meta {
+      text-align: right;
+      font-size: 14.5px;
+      color: #f8fafc;
+      line-height: 1.4;
+    }
+    .suffix-days {
+      font-weight: 800;
+      color: var(--accent-gold-light);
+    }
+
+    /* Responsive Data Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(13, 8, 20, 0.5);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 16px;
+    }
+    .data-table thead th {
+      background: rgba(35, 23, 56, 0.95);
+      color: var(--accent-gold-light);
+      font-size: 14px;
+      font-weight: 800;
+      text-align: left;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+    .data-table tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(68, 48, 99, 0.5);
+      vertical-align: middle;
+      color: var(--text-main);
+    }
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .data-table tbody tr:hover {
+      background: rgba(47, 31, 74, 0.55);
+    }
+    .cell-time {
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .cell-thai {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-thai);
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+    .cell-thai-note {
+      font-size: 14px;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-left: 4px;
+    }
+    .cell-abbr {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent-gold-light);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 2px 10px;
+      border-radius: 8px;
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .cell-phonetic {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      font-style: italic;
+      white-space: nowrap;
+    }
+    .cell-tip {
+      font-size: 15px;
+      color: #cbd5e1;
+    }
+    .period-pill {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .p-midnight { background: rgba(148, 163, 184, 0.18); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.4); }
+    .p-dawn     { background: rgba(168, 85, 247, 0.18); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.42); }
+    .p-morning  { background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .p-noon     { background: rgba(250, 204, 21, 0.22); color: #fef08a; border: 1px solid rgba(250, 204, 21, 0.5); }
+    .p-afternoon{ background: rgba(249, 115, 22, 0.18); color: #fed7aa; border: 1px solid rgba(249, 115, 22, 0.45); }
+    .p-evening  { background: rgba(244, 63, 94, 0.18);  color: #fecdd3; border: 1px solid rgba(244, 63, 94, 0.42); }
+    .p-night    { background: rgba(56, 189, 248, 0.16); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.4); }
+
+    .days-badge {
+      display: inline-block;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .d-31 { background: rgba(245, 158, 11, 0.16); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .d-30 { background: rgba(56, 189, 248, 0.15); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .d-28 { background: rgba(244, 63, 94, 0.16);  color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4); }
+
+    /* Sub-headings inside sections */
+    .sub-heading {
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--accent-gold-light);
+      margin: 4px 0 16px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sub-heading.spaced {
+      margin-top: 28px;
+    }
+
+    /* Weekdays Grid */
+    .weekdays-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .weekday-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--day-color, var(--accent-gold));
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .weekday-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-gold);
+      border-left-color: var(--day-color, var(--accent-gold));
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.5), 0 0 14px var(--gold-glow);
+    }
+    .weekday-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .weekday-zh {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .weekday-color-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(13, 8, 20, 0.6);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 8px currentColor;
+    }
+    .weekday-thai {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-thai);
+      line-height: 1.3;
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+    .weekday-phonetic {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Frequent Time Words Grid */
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .vocab-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .vocab-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-gold);
+      transform: translateY(-2px);
+    }
+    .vocab-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .vocab-thai {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--text-thai);
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+    .vocab-zh {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      padding: 2px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .vocab-phonetic {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Thai Digits 0-9 Grid */
+    .digits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .digit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.2s;
+    }
+    .digit-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-gold);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.55), 0 0 14px var(--gold-glow);
+    }
+    .digit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .digit-thai-num {
+      font-size: 48px;
+      font-weight: 800;
+      color: var(--text-thai);
+      line-height: 1;
+      text-shadow: 0 0 12px rgba(253, 224, 71, 0.25);
+    }
+    .digit-arabic {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--accent-gold-light);
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .digit-word {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .digit-phonetic {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+    .digit-note {
+      font-size: 13.5px;
+      color: #fde68a;
+      background: rgba(13, 8, 20, 0.6);
+      border-left: 3px solid var(--accent-gold);
+      padding: 7px 10px;
+      border-radius: 8px;
+      line-height: 1.5;
+      margin-top: auto;
+    }
+
+    /* Large Place-Value Units Grid */
+    .units-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+    }
+    .unit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .unit-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-gold);
+      transform: translateY(-2px);
+    }
+    .unit-num {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--accent-gold-light);
+      font-variant-numeric: tabular-nums;
+    }
+    .unit-thai {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-thai);
+      white-space: nowrap;
+    }
+    .unit-phonetic {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14.5px;
+      padding: 24px 0 36px 0;
+    }
+    footer a {
+      color: var(--accent-gold-light);
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 14px; font-size: 16px; }
+      nav { padding: 12px 16px; }
+      .brand { font-size: 18px; }
+      .brand-icon { width: 32px; height: 32px; font-size: 16px; }
+      .nav-btn { padding: 7px 14px; font-size: 14px; }
+      .mag-header { padding: 24px 18px; }
+      .mag-title { font-size: 24px; }
+      .mag-title-thai { display: block; margin-left: 0; margin-top: 4px; font-size: 20px; }
+      .mag-subtitle { font-size: 15.5px; }
+      .converter-wrap { padding: 18px 16px; }
+      .converter-grid { grid-template-columns: 1fr; gap: 12px; }
+      .conv-swap-badge { margin: 0 auto; width: 40px; height: 40px; font-size: 18px; transform: rotate(90deg); }
+      .conv-input { font-size: 24px; }
+      .filter-bar { padding: 14px 16px; }
+      .filter-pill { padding: 8px 14px; font-size: 14px; }
+      section.content-section { padding: 20px 16px; }
+      .sec-title { font-size: 20px; }
+      .suffix-grid { grid-template-columns: 1fr; }
+      .weekdays-grid { grid-template-columns: 1fr; }
+      .vocab-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .digits-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .units-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    }
+    @media (max-width: 420px) {
+      .vocab-grid,
+      .digits-grid,
+      .units-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 1. Top Navigation Bar -->
+  <nav>
+    <a href="index.html" class="brand">
+      <div class="brand-icon">🇹🇭</div>
+      <span>泰語學習週報</span>
+    </a>
+    <div class="nav-actions">
+      <button class="nav-btn btn-pwa-install" style="display:none;" title="安裝至手機或桌面作為獨立 App">📲 安裝 App</button>
+      <a href="alphabet.html" class="nav-btn">🔤 泰語字母總表</a>
+      <a href="symbols.html" class="nav-btn">🔣 標點符號</a>
+      <a href="index.html" class="nav-btn">← 返回週報首頁</a>
+    </div>
+  </nav>
+
+  <!-- 2. Editorial Header -->
+  <div class="mag-header">
+    <div class="mag-meta-row">
+      <span class="mag-tag-vol">TIME, NUMBERS &amp; THAI CALENDAR ｜ 實用速查</span>
+      <span>THAI DAILY REFERENCE</span>
+    </div>
+    <h1 class="mag-title">
+      時間、數字與泰曆換算
+      <span class="mag-title-thai">เวลา ตัวเลข และ พ.ศ.</span>
+    </h1>
+    <p class="mag-subtitle">
+      一次掌握泰國獨特的口語 6 小時制報時、12 個月份全名與天數縮寫口訣、星期幸運色、泰文數字 ๐–๙ 與佛曆（พ.ศ.）即時換算。
+    </p>
+  </div>
+
+  <!-- 3. 頂部互動小工具：西曆 ⇄ 佛曆即時換算器 -->
+  <div class="converter-wrap" role="region" aria-label="西曆與佛曆即時換算器">
+    <div class="converter-head">
+      <div class="converter-title"><span>🗓️</span> 西曆 ⇄ 佛曆即時換算器</div>
+      <span class="converter-formula-pill">พ.ศ. = ค.ศ. + 543</span>
+    </div>
+    <div class="converter-grid">
+      <div class="conv-field">
+        <label class="conv-label" for="input-ce">
+          <span>西曆年份（CE）</span>
+          <span class="conv-label-thai">ค.ศ.</span>
+        </label>
+        <input type="number" id="input-ce" class="conv-input" value="2026" inputmode="numeric" aria-label="西曆年份 ค.ศ." />
+      </div>
+
+      <div class="conv-swap-badge" aria-hidden="true">⇄</div>
+
+      <div class="conv-field">
+        <label class="conv-label" for="input-be">
+          <span>佛曆年份（BE）</span>
+          <span class="conv-label-thai">พ.ศ.</span>
+        </label>
+        <input type="number" id="input-be" class="conv-input conv-input-be" value="2569" inputmode="numeric" aria-label="佛曆年份 พ.ศ." />
+      </div>
+    </div>
+    <div class="converter-foot">
+      <span><span class="thai-hl">พ.ศ.</span> = <span class="thai-hl">พุทธศักราช</span>（佛曆）、<span class="thai-hl">ค.ศ.</span> = <span class="thai-hl">คริสต์ศักราช</span>（西曆）</span>
+      <button type="button" class="btn-reset-year" id="btn-reset-year">重設為 2026 ⇄ 2569</button>
+    </div>
+  </div>
+
+  <!-- 4. 分類篩選標籤（Filter Pills） -->
+  <div class="filter-bar" role="region" aria-label="內容分類篩選">
+    <div class="filter-pills" id="filter-pills">
+      <button class="filter-pill active" data-filter="all" onclick="setFilter('all')">
+        全部 <span class="filter-count">4 類</span>
+      </button>
+      <button class="filter-pill" data-filter="time" onclick="setFilter('time')">
+        時間 6小時制 <span class="filter-count">24</span>
+      </button>
+      <button class="filter-pill" data-filter="months" onclick="setFilter('months')">
+        12月份與縮寫 <span class="filter-count">12</span>
+      </button>
+      <button class="filter-pill" data-filter="weekdays" onclick="setFilter('weekdays')">
+        星期與常用時間詞 <span class="filter-count">13</span>
+      </button>
+      <button class="filter-pill" data-filter="numbers" onclick="setFilter('numbers')">
+        泰文數字 <span class="filter-count">16</span>
+      </button>
+    </div>
+    <div class="filter-status" id="filter-status">顯示全部 4 大分類</div>
+  </div>
+
+  <!-- 5. 分類一：時間說法（口語 6 小時制 vs. 官方 24 小時制） -->
+  <section class="content-section" data-category="time">
+    <div class="sec-head">
+      <div class="sec-title"><span>🕐</span> 分類一：時間說法（口語 6 小時制 vs. 官方 24 小時制）</div>
+      <span class="sec-tag tag-time">24 小時對照表</span>
+    </div>
+
+    <div class="rule-box">
+      <div class="rule-box-title"><span>💡</span> 核心原則提醒</div>
+      <ul class="rule-list">
+        <li>泰文官方書面與廣播使用 24 小時制（數字 + <span class="thai-hl">น.</span>，即 <span class="thai-hl">นาฬิกา</span>）。</li>
+        <li>日常口語使用 <strong>6 小時制</strong>，依時段拆成：<span class="thai-hl">ตี</span>（凌晨 01:00–05:00）、<span class="thai-hl">โมงเช้า</span>（早上 06:00–11:00）、<span class="thai-hl">เที่ยง</span>（中午 12:00）、<span class="thai-hl">บ่าย...โมง</span>（下午 13:00–15:00）、<span class="thai-hl">...โมงเย็น</span>（傍晚 16:00–18:00）、<span class="thai-hl">...ทุ่ม</span>（晚上 19:00–23:00）、<span class="thai-hl">เที่ยงคืน</span>（午夜 00:00）。</li>
+        <li>補充：<span class="thai-hl">ครึ่ง</span>（半，30分）、<span class="thai-hl">...โมงสิบห้า</span>（15分）、<span class="thai-hl">อีกสิบนาที...</span>（差10分...點）。</li>
+      </ul>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>24小時制</th>
+            <th>時段</th>
+            <th>口語說法（泰文）</th>
+            <th>羅馬拼音（參考）</th>
+            <th>記憶提示</th>
+          </tr>
+        </thead>
+        <tbody id="time-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. 分類二：12 個月份全名、縮寫與天數口訣 -->
+  <section class="content-section" data-category="months">
+    <div class="sec-head">
+      <div class="sec-title"><span>📅</span> 分類二：12 個月份全名、縮寫與天數口訣</div>
+      <span class="sec-tag tag-months">12 個月份｜看字尾秒辨大小月</span>
+    </div>
+
+    <div class="rule-box">
+      <div class="rule-box-title"><span>⚡</span> 超實用口訣提示：看字尾就知道幾天</div>
+      <div class="suffix-grid">
+        <div class="suffix-card">
+          <div>
+            <div class="suffix-thai">-คม</div>
+            <div class="phonetic-inline">-khom</div>
+          </div>
+          <div class="suffix-meta">
+            <div class="suffix-days">31 天</div>
+            <div>大月</div>
+          </div>
+        </div>
+        <div class="suffix-card">
+          <div>
+            <div class="suffix-thai">-ยน</div>
+            <div class="phonetic-inline">-yon</div>
+          </div>
+          <div class="suffix-meta">
+            <div class="suffix-days">30 天</div>
+            <div>小月</div>
+          </div>
+        </div>
+        <div class="suffix-card">
+          <div>
+            <div class="suffix-thai">-พันธ์</div>
+            <div class="phonetic-inline">-phan</div>
+          </div>
+          <div class="suffix-meta">
+            <div class="suffix-days">28 / 29 天</div>
+            <div>只有二月</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>月份</th>
+            <th>泰文全名</th>
+            <th>縮寫</th>
+            <th>天數</th>
+            <th>羅馬拼音（參考）</th>
+          </tr>
+        </thead>
+        <tbody id="months-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 7. 分類三：星期與常用時間詞 -->
+  <section class="content-section" data-category="weekdays">
+    <div class="sec-head">
+      <div class="sec-title"><span>🌈</span> 分類三：星期與常用時間詞</div>
+      <span class="sec-tag tag-days">7 天代表色＋6 個高頻時間詞</span>
+    </div>
+
+    <div class="sub-heading"><span>📆</span> 星期一到日（附泰國每日代表色）</div>
+    <div class="weekdays-grid" id="weekdays-grid"></div>
+
+    <div class="sub-heading spaced"><span>⏱️</span> 高頻時間詞</div>
+    <div class="vocab-grid" id="time-vocab-grid"></div>
+  </section>
+
+  <!-- 8. 分類四：泰文數字（0–9 與常用大數） -->
+  <section class="content-section" data-category="numbers">
+    <div class="sec-head">
+      <div class="sec-title"><span>🔢</span> 分類四：泰文數字（0–9 與常用大數）</div>
+      <span class="sec-tag tag-numbers">泰式數字 ๐–๙ 與位數</span>
+    </div>
+
+    <div class="sub-heading"><span>🪷</span> 0–9 對照卡片</div>
+    <div class="digits-grid" id="digits-grid"></div>
+
+    <div class="sub-heading spaced"><span>💰</span> 常用位數</div>
+    <div class="units-grid" id="units-grid"></div>
+  </section>
+
+  <footer>
+    <p>泰語學習週報 Thai_Weekly ｜ <a href="alphabet.html">泰語字母與母音總表</a> ｜ <a href="symbols.html">標點與特殊符號</a> ｜ <a href="index.html">返回週報首頁</a></p>
+  </footer>
+</div>
+
+<script>
+  // === 1. 西曆 ⇄ 佛曆即時換算器 ===
+  const BE_OFFSET = 543;
+  const inputCE = document.getElementById('input-ce');
+  const inputBE = document.getElementById('input-be');
+  const btnResetYear = document.getElementById('btn-reset-year');
+
+  inputCE.addEventListener('input', () => {
+    const val = inputCE.value.trim();
+    if (val === '' || val === '-') {
+      inputBE.value = '';
+      return;
+    }
+    const num = parseInt(val, 10);
+    if (!Number.isNaN(num)) {
+      inputBE.value = num + BE_OFFSET;
+    }
+  });
+
+  inputBE.addEventListener('input', () => {
+    const val = inputBE.value.trim();
+    if (val === '' || val === '-') {
+      inputCE.value = '';
+      return;
+    }
+    const num = parseInt(val, 10);
+    if (!Number.isNaN(num)) {
+      inputCE.value = num - BE_OFFSET;
+    }
+  });
+
+  btnResetYear.addEventListener('click', () => {
+    inputCE.value = 2026;
+    inputBE.value = 2569;
+  });
+
+  // === 2. 結構化內容資料 ===
+  const TIME_ROWS = [
+    { h: '00:00', period: '午夜', pClass: 'p-midnight', thai: 'เที่ยงคืน', phonetic: 'thîang khuuen', tip: '夜晚正中（12點）' },
+    { h: '01:00', period: '凌晨', pClass: 'p-dawn',     thai: 'ตีหนึ่ง', phonetic: 'tii nùeng', tip: '敲鼓 1 下（ตี = 打）' },
+    { h: '02:00', period: '凌晨', pClass: 'p-dawn',     thai: 'ตีสอง', phonetic: 'tii sǎwng', tip: '敲鼓 2 下' },
+    { h: '03:00', period: '凌晨', pClass: 'p-dawn',     thai: 'ตีสาม', phonetic: 'tii sǎam', tip: '敲鼓 3 下' },
+    { h: '04:00', period: '凌晨', pClass: 'p-dawn',     thai: 'ตีสี่', phonetic: 'tii sìi', tip: '敲鼓 4 下' },
+    { h: '05:00', period: '凌晨', pClass: 'p-dawn',     thai: 'ตีห้า', phonetic: 'tii hâa', tip: '敲鼓 5 下' },
+    { h: '06:00', period: '早上', pClass: 'p-morning',  thai: 'หกโมงเช้า', phonetic: 'hòk moong cháo', tip: '早晨 6 點（เช้า = 早）' },
+    { h: '07:00', period: '早上', pClass: 'p-morning',  thai: 'เจ็ดโมงเช้า', thaiNote: '（或 1 โมงเช้า）', phonetic: 'jèt moong cháo', tip: '7 點起常直接講 7–11 โมง' },
+    { h: '08:00', period: '早上', pClass: 'p-morning',  thai: 'แปดโมงเช้า', phonetic: 'pàet moong cháo', tip: '早上 8 點' },
+    { h: '09:00', period: '早上', pClass: 'p-morning',  thai: 'เก้าโมงเช้า', phonetic: 'kâo moong cháo', tip: '早上 9 點' },
+    { h: '10:00', period: '早上', pClass: 'p-morning',  thai: 'สิบโมงเช้า', phonetic: 'sìp moong cháo', tip: '早上 10 點' },
+    { h: '11:00', period: '早上', pClass: 'p-morning',  thai: 'สิบเอ็ดโมงเช้า', phonetic: 'sìp-èt moong cháo', tip: '早上 11 點' },
+    { h: '12:00', period: '中午', pClass: 'p-noon',     thai: 'เที่ยง / เที่ยงวัน', phonetic: 'thîang / thîang wan', tip: '白天正中（12點）' },
+    { h: '13:00', period: '下午', pClass: 'p-afternoon', thai: 'บ่ายโมง', phonetic: 'bài moong', tip: '下午 1 點（不加 หนึ่ง）' },
+    { h: '14:00', period: '下午', pClass: 'p-afternoon', thai: 'บ่ายสองโมง', phonetic: 'bài sǎwng moong', tip: '下午 2 點' },
+    { h: '15:00', period: '下午', pClass: 'p-afternoon', thai: 'บ่ายสามโมง', phonetic: 'bài sǎam moong', tip: '下午 3 點' },
+    { h: '16:00', period: '傍晚', pClass: 'p-evening',  thai: 'สี่โมงเย็น', phonetic: 'sìi moong yen', tip: '傍晚 4 點（เย็น = 涼／傍晚）' },
+    { h: '17:00', period: '傍晚', pClass: 'p-evening',  thai: 'ห้าโมงเย็น', phonetic: 'hâa moong yen', tip: '傍晚 5 點' },
+    { h: '18:00', period: '傍晚', pClass: 'p-evening',  thai: 'หกโมงเย็น', phonetic: 'hòk moong yen', tip: '傍晚 6 點' },
+    { h: '19:00', period: '晚上', pClass: 'p-night',    thai: 'หนึ่งทุ่ม', phonetic: 'nùeng thûm', tip: '敲低音鑼 1 下（ทุ่ม）' },
+    { h: '20:00', period: '晚上', pClass: 'p-night',    thai: 'สองทุ่ม', phonetic: 'sǎwng thûm', tip: '晚上 8 點' },
+    { h: '21:00', period: '晚上', pClass: 'p-night',    thai: 'สามทุ่ม', phonetic: 'sǎam thûm', tip: '晚上 9 點' },
+    { h: '22:00', period: '晚上', pClass: 'p-night',    thai: 'สี่ทุ่ม', phonetic: 'sìi thûm', tip: '晚上 10 點' },
+    { h: '23:00', period: '晚上', pClass: 'p-night',    thai: 'ห้าทุ่ม', phonetic: 'hâa thûm', tip: '晚上 11 點' }
+  ];
+
+  const MONTHS_ROWS = [
+    { m: '1月',  thai: 'มกราคม',    abbr: 'ม.ค.',  days: '31',    dClass: 'd-31', phonetic: 'má-kà-raa-khom' },
+    { m: '2月',  thai: 'กุมภาพันธ์', abbr: 'ก.พ.',  days: '28/29', dClass: 'd-28', phonetic: 'kum-phaa-phan' },
+    { m: '3月',  thai: 'มีนาคม',    abbr: 'มี.ค.', days: '31',    dClass: 'd-31', phonetic: 'mii-naa-khom' },
+    { m: '4月',  thai: 'เมษายน',    abbr: 'เม.ย.', days: '30',    dClass: 'd-30', phonetic: 'mee-sǎa-yon' },
+    { m: '5月',  thai: 'พฤษภาคม',   abbr: 'พ.ค.',  days: '31',    dClass: 'd-31', phonetic: 'phrúet-sà-phaa-khom' },
+    { m: '6月',  thai: 'มิถุนายน',  abbr: 'มิ.ย.', days: '30',    dClass: 'd-30', phonetic: 'mí-thù-naa-yon' },
+    { m: '7月',  thai: 'กรกฎาคม',   abbr: 'ก.ค.',  days: '31',    dClass: 'd-31', phonetic: 'kà-rá-kà-daa-khom' },
+    { m: '8月',  thai: 'สิงหาคม',   abbr: 'ส.ค.',  days: '31',    dClass: 'd-31', phonetic: 'sǐng-hǎa-khom' },
+    { m: '9月',  thai: 'กันยายน',   abbr: 'ก.ย.',  days: '30',    dClass: 'd-30', phonetic: 'kan-yaa-yon' },
+    { m: '10月', thai: 'ตุลาคม',    abbr: 'ต.ค.',  days: '31',    dClass: 'd-31', phonetic: 'tù-laa-khom' },
+    { m: '11月', thai: 'พฤศจิกายน', abbr: 'พ.ย.',  days: '30',    dClass: 'd-30', phonetic: 'phrúet-sà-jì-kaa-yon' },
+    { m: '12月', thai: 'ธันวาคม',   abbr: 'ธ.ค.',  days: '31',    dClass: 'd-31', phonetic: 'than-waa-khom' }
+  ];
+
+  const WEEKDAYS = [
+    { zh: '星期一', thai: 'วันจันทร์',    phonetic: 'wan jan',                 colorName: '黃色',   hex: '#facc15' },
+    { zh: '星期二', thai: 'วันอังคาร',   phonetic: 'wan ang-khaan',           colorName: '粉紅色', hex: '#f472b6' },
+    { zh: '星期三', thai: 'วันพุธ',      phonetic: 'wan phút',                colorName: '綠色',   hex: '#22c55e' },
+    { zh: '星期四', thai: 'วันพฤหัสบดี', phonetic: 'wan phá-rúe-hàt-sà-bò-dii', colorName: '橘色', hex: '#fb923c' },
+    { zh: '星期五', thai: 'วันศุกร์',     phonetic: 'wan sùk',                 colorName: '藍色',   hex: '#38bdf8' },
+    { zh: '星期六', thai: 'วันเสาร์',     phonetic: 'wan sǎo',                 colorName: '紫色',   hex: '#a855f7' },
+    { zh: '星期日', thai: 'วันอาทิตย์',   phonetic: 'wan aa-thít',             colorName: '紅色',   hex: '#f43f5e' }
+  ];
+
+  const TIME_VOCAB = [
+    { thai: 'วันนี้',     phonetic: 'wan níi',     zh: '今天' },
+    { thai: 'พรุ่งนี้',    phonetic: 'phrûng níi',  zh: '明天' },
+    { thai: 'เมื่อวาน',   phonetic: 'mûea waan',   zh: '昨天' },
+    { thai: 'ชั่วโมง',    phonetic: 'chûa-moong',  zh: '小時' },
+    { thai: 'นาที',      phonetic: 'naa-thii',    zh: '分鐘' },
+    { thai: 'วินาที',    phonetic: 'wí-naa-thii', zh: '秒' }
+  ];
+
+  const THAI_DIGITS = [
+    { arabic: '0', thaiNum: '๐', word: 'ศูนย์', phonetic: 'sǔun' },
+    { arabic: '1', thaiNum: '๑', word: 'หนึ่ง', phonetic: 'nùeng', note: '註：11, 21 等個位數唸 เอ็ด (èt)' },
+    { arabic: '2', thaiNum: '๒', word: 'สอง',  phonetic: 'sǎwng', note: '註：20 唸 ยี่สิบ (yîi-sìp)' },
+    { arabic: '3', thaiNum: '๓', word: 'สาม',  phonetic: 'sǎam' },
+    { arabic: '4', thaiNum: '๔', word: 'สี่',   phonetic: 'sìi' },
+    { arabic: '5', thaiNum: '๕', word: 'ห้า',  phonetic: 'hâa' },
+    { arabic: '6', thaiNum: '๖', word: 'หก',   phonetic: 'hòk' },
+    { arabic: '7', thaiNum: '๗', word: 'เจ็ด',  phonetic: 'jèt' },
+    { arabic: '8', thaiNum: '๘', word: 'แปด',  phonetic: 'pàet' },
+    { arabic: '9', thaiNum: '๙', word: 'เก้า',  phonetic: 'kâo' }
+  ];
+
+  const NUMBER_UNITS = [
+    { num: '10',        thai: 'สิบ',  phonetic: 'sìp' },
+    { num: '100',       thai: 'ร้อย', phonetic: 'rói' },
+    { num: '1,000',     thai: 'พัน',  phonetic: 'phan' },
+    { num: '10,000',    thai: 'หมื่น', phonetic: 'mùen' },
+    { num: '100,000',   thai: 'แสน',  phonetic: 'sǎen' },
+    { num: '1,000,000', thai: 'ล้าน', phonetic: 'láan' }
+  ];
+
+  // === 3. 動態渲染各區塊 ===
+  function renderAll() {
+    document.getElementById('time-table-body').innerHTML = TIME_ROWS.map(r => `
+      <tr>
+        <td class="cell-time">${r.h}</td>
+        <td><span class="period-pill ${r.pClass}">${r.period}</span></td>
+        <td><span class="cell-thai">${r.thai}</span>${r.thaiNote ? `<span class="cell-thai-note">${r.thaiNote}</span>` : ''}</td>
+        <td class="cell-phonetic">${r.phonetic}</td>
+        <td class="cell-tip">${r.tip}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('months-table-body').innerHTML = MONTHS_ROWS.map(r => `
+      <tr>
+        <td class="cell-time">${r.m}</td>
+        <td class="cell-thai">${r.thai}</td>
+        <td><span class="cell-abbr">${r.abbr}</span></td>
+        <td><span class="days-badge ${r.dClass}">${r.days} 天</span></td>
+        <td class="cell-phonetic">${r.phonetic}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('weekdays-grid').innerHTML = WEEKDAYS.map(d => `
+      <article class="weekday-card" style="--day-color:${d.hex};">
+        <div class="weekday-top">
+          <span class="weekday-zh">${d.zh}</span>
+          <span class="weekday-color-tag">
+            <span class="color-dot" style="background:${d.hex}; color:${d.hex};"></span>
+            ${d.colorName}
+          </span>
+        </div>
+        <div class="weekday-thai">${d.thai}</div>
+        <div class="weekday-phonetic">${d.phonetic}</div>
+      </article>
+    `).join('');
+
+    document.getElementById('time-vocab-grid').innerHTML = TIME_VOCAB.map(v => `
+      <article class="vocab-card">
+        <div class="vocab-row">
+          <span class="vocab-thai">${v.thai}</span>
+          <span class="vocab-zh">${v.zh}</span>
+        </div>
+        <div class="vocab-phonetic">${v.phonetic}</div>
+      </article>
+    `).join('');
+
+    document.getElementById('digits-grid').innerHTML = THAI_DIGITS.map(d => `
+      <article class="digit-card">
+        <div class="digit-top">
+          <span class="digit-thai-num">${d.thaiNum}</span>
+          <span class="digit-arabic">${d.arabic}</span>
+        </div>
+        <div>
+          <div class="digit-word">${d.word}</div>
+          <div class="digit-phonetic">${d.phonetic}</div>
+        </div>
+        ${d.note ? `<div class="digit-note">${d.note}</div>` : ''}
+      </article>
+    `).join('');
+
+    document.getElementById('units-grid').innerHTML = NUMBER_UNITS.map(u => `
+      <article class="unit-card">
+        <div class="unit-num">${u.num}</div>
+        <div class="unit-thai">${u.thai}</div>
+        <div class="unit-phonetic">${u.phonetic}</div>
+      </article>
+    `).join('');
+  }
+
+  // === 4. 分類篩選切換 ===
+  const FILTER_LABELS = {
+    all: '顯示全部 4 大分類',
+    time: '已篩選：時間 6小時制（24 時段）',
+    months: '已篩選：12月份與縮寫（12 項）',
+    weekdays: '已篩選：星期與常用時間詞（13 項）',
+    numbers: '已篩選：泰文數字（16 項）'
+  };
+
+  function setFilter(categoryKey) {
+    document.querySelectorAll('#filter-pills .filter-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === categoryKey);
+    });
+
+    document.querySelectorAll('section.content-section').forEach(sec => {
+      const match = categoryKey === 'all' || sec.dataset.category === categoryKey;
+      sec.classList.toggle('hidden', !match);
+    });
+
+    const statusEl = document.getElementById('filter-status');
+    if (statusEl) {
+      statusEl.textContent = FILTER_LABELS[categoryKey] || '';
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    renderAll();
+    setFilter('all');
+  });
+</script>
+
+<!-- PWA 支援腳本 (Service Worker 註冊與安裝提示) -->
+<script src="pwa.js" defer></script>
+</body>
+</html>
