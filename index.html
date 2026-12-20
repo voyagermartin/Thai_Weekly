@@ -44,6 +44,7 @@
       --accent-emerald: #10b981;
     }
 
+    html { scroll-behavior: smooth; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -473,6 +474,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       color: #ffffff;
       font-size: 18px;
       font-weight: 800;
@@ -486,7 +488,9 @@
     .accordion-title-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      min-width: 0;
     }
     .accordion-count-tag {
       font-size: 13px;
@@ -496,10 +500,12 @@
       padding: 3px 10px;
       border-radius: 12px;
       font-weight: 600;
+      white-space: nowrap;
     }
     .accordion-arrow {
       font-size: 16px;
       color: #a78bfa;
+      flex-shrink: 0;
       transition: transform 0.25s ease;
     }
     .accordion-item.open .accordion-arrow {
@@ -618,6 +624,96 @@
       box-shadow: 0 0 10px var(--gold-glow);
     }
 
+    /* 泰文實用補充摺疊抽屜清單 (Supplements Drawer List) */
+    .supplements-section {
+      margin-bottom: 32px;
+      scroll-margin-top: 96px;
+    }
+    .supplement-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .supplement-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 20px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: all 0.2s ease;
+    }
+    .supplement-row:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-gold);
+      transform: translateX(4px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 12px var(--gold-glow);
+    }
+    .supplement-row-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
+    }
+    .supplement-row-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+    .supplement-row-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .supplement-row-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #ffffff;
+      transition: color 0.15s;
+    }
+    .supplement-row:hover .supplement-row-title {
+      color: var(--accent-gold-light);
+    }
+    .supplement-row-desc {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .supplement-row-action {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 5px 14px;
+      border-radius: 20px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .supplement-row:hover .supplement-row-action {
+      background: var(--accent-gold);
+      color: #0d0814;
+      box-shadow: 0 0 10px var(--gold-glow);
+    }
+
     /* 空搜尋結果提示卡 */
     .empty-search-card {
       display: none;
@@ -672,6 +768,30 @@
         display: none;
       }
       .archive-row-action {
+        width: 100%;
+        justify-content: center;
+        padding: 7px 12px;
+      }
+      .supplement-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 16px;
+      }
+      .supplement-row:hover {
+        transform: none;
+      }
+      .supplement-row-left {
+        width: 100%;
+        align-items: flex-start;
+      }
+      .supplement-row-title {
+        font-size: 15.5px;
+      }
+      .supplement-row-desc {
+        font-size: 13.5px;
+      }
+      .supplement-row-action {
         width: 100%;
         justify-content: center;
         padding: 7px 12px;
@@ -1103,9 +1223,7 @@
     </a>
     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
       <button class="nav-btn btn-pwa-install" style="display:none;" title="安裝至手機或桌面作為獨立 App">📲 安裝 App</button>
-      <a href="alphabet.html" class="nav-btn">🔤 泰語字母總表</a>
-      <a href="symbols.html" class="nav-btn">🔣 標點符號</a>
-      <a href="time.html" class="nav-btn">🕐 時間數字</a>
+      <a href="#sec-supplements" class="nav-btn" onclick="openSupplementsDrawer()">📚 實用補充</a>
       <a href="lesson.html?issue=26w47" id="nav-latest-btn" class="nav-btn">📖 最新刊 26w47</a>
     </div>
   </nav>
@@ -1266,7 +1384,7 @@
   </div>
 
   <!-- 5. 方案 1 核心：歷史年份收納手風琴抽屜 (Yearly Accordion Drawer) -->
-  <div class="accordion-section">
+  <div class="accordion-section" id="archive-accordion-section">
     <div class="sec-head">
       <div class="sec-title"><span>📂</span> 歷史年度歸檔抽屜</div>
       <span class="sec-tag">折疊收納</span>
@@ -1364,6 +1482,64 @@
               <span class="archive-row-desc">素食過敏・預訂取消・九皇齋節文化誌</span>
               <span class="archive-row-action">閱讀歸檔 →</span>
             </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 泰文實用補充摺疊抽屜 (Thai Reference Supplements Drawer) -->
+  <div class="supplements-section" id="sec-supplements">
+    <div class="sec-head">
+      <div class="sec-title"><span>📚</span> 泰文實用補充</div>
+      <span class="sec-tag">工具速查 · 3 篇</span>
+    </div>
+
+    <div class="accordion-item" id="accordion-supplements">
+      <button class="accordion-header" onclick="toggleAccordion('accordion-supplements')" aria-expanded="false" aria-controls="supplements-content">
+        <div class="accordion-title-group">
+          <span>🧭 泰文實用補充（常備參考工具總覽）</span>
+          <span class="accordion-count-tag">工具速查 · 3 篇</span>
+        </div>
+        <span class="accordion-arrow">▼</span>
+      </button>
+      <div class="accordion-content" id="supplements-content">
+        <p style="font-size:14.5px; color:var(--text-muted); margin: 16px 0 14px;">
+          統一收納常備泰語工具專頁，點擊標題即可前往查詢（後續新增聲調表、量詞表等將集中收錄於此）：
+        </p>
+        <!-- 擴充指引：未來新增參考專頁時，直接複製單一 <a class="supplement-row"> 區塊即可 -->
+        <div class="supplement-list" id="supplements-list">
+          <a href="alphabet.html" class="supplement-row">
+            <div class="supplement-row-left">
+              <span class="supplement-row-icon" aria-hidden="true">🔤</span>
+              <div class="supplement-row-text">
+                <span class="supplement-row-title">泰文字母表</span>
+                <span class="supplement-row-desc">子音高中低分組、母音與記憶口訣</span>
+              </div>
+            </div>
+            <span class="supplement-row-action">開啟速查 →</span>
+          </a>
+
+          <a href="symbols.html" class="supplement-row">
+            <div class="supplement-row-left">
+              <span class="supplement-row-icon" aria-hidden="true">🔣</span>
+              <div class="supplement-row-text">
+                <span class="supplement-row-title">標點與特殊符號</span>
+                <span class="supplement-row-desc">ฯ、ฯลฯ、ๆ 疊字、死音符與古籍符號全圖鑑</span>
+              </div>
+            </div>
+            <span class="supplement-row-action">開啟速查 →</span>
+          </a>
+
+          <a href="time.html" class="supplement-row">
+            <div class="supplement-row-left">
+              <span class="supplement-row-icon" aria-hidden="true">🕐</span>
+              <div class="supplement-row-text">
+                <span class="supplement-row-title">時間、數字與泰曆</span>
+                <span class="supplement-row-desc">6 小時制口語時間、12 月份縮寫、泰文數字與佛曆換算</span>
+              </div>
+            </div>
+            <span class="supplement-row-action">開啟速查 →</span>
           </a>
         </div>
       </div>
@@ -1882,7 +2058,22 @@
   function toggleAccordion(itemId) {
     const item = document.getElementById(itemId);
     if (item) {
-      item.classList.toggle('open');
+      const isOpen = item.classList.toggle('open');
+      const headerBtn = item.querySelector('.accordion-header');
+      if (headerBtn) {
+        headerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      }
+    }
+  }
+
+  function openSupplementsDrawer() {
+    const item = document.getElementById('accordion-supplements');
+    if (item && !item.classList.contains('open')) {
+      item.classList.add('open');
+      const headerBtn = item.querySelector('.accordion-header');
+      if (headerBtn) {
+        headerBtn.setAttribute('aria-expanded', 'true');
+      }
     }
   }
 
@@ -1892,8 +2083,8 @@
     const clearBtn = document.getElementById('btn-clear');
     const statsEl = document.getElementById('search-stats');
     const emptyCard = document.getElementById('empty-search');
-    const accordionSection = document.querySelector('.accordion-section');
-    const accordions = document.querySelectorAll('.accordion-item');
+    const accordionSection = document.getElementById('archive-accordion-section');
+    const accordions = document.querySelectorAll('#archive-accordion-section .accordion-item');
     
     clearBtn.style.display = query.length > 0 ? 'block' : 'none';
 
@@ -1919,7 +2110,7 @@
     }
 
     // 離線 / 本機靜態快照備援：以 DOM 篩選所有卡片與歸檔列
-    const items = document.querySelectorAll('.issue-card, .archive-row');
+    const items = document.querySelectorAll('#recent-grid .issue-card, #archive-accordion-section .archive-row');
     const matchedCodes = new Set();
 
     items.forEach(item => {
