@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 關鍵：防止向外部資源傳遞 Referer -->
+  <meta name="referrer" content="no-referrer">
+  <title>泰文標點與特殊符號全圖鑑（เครื่องหมายวรรคตอน）｜泰語學習週報</title>
+  <!-- PWA & Mobile Web Meta -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d0814">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="泰語週報">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    :root {
+      /* 背景層次：泰國皇室紫金風 (暹羅暗夜紫與大皇宮金箔) */
+      --bg-base: #0d0814;          /* 暹羅暗夜紫底 */
+      --bg-surface: #170f24;       /* 皇室深紫表層 */
+      --bg-card: #231738;          /* 帝王紫卡片背景 */
+      --bg-card-hover: #2f1f4a;    /* 卡片懸浮高光 */
+      --border: #443063;           /* 沉穩紫金邊框 */
+      --border-accent: #f59e0b;    /* 泰皇金箔高光邊框 */
+
+      /* 皇家金色系統 */
+      --accent-gold: #f59e0b;       /* 泰皇金箔金 */
+      --accent-gold-light: #fde68a; /* 亮香檳金 */
+      --text-thai: #fde047;         /* 泰文字級專屬金色 */
+      --gold-glow: rgba(245, 158, 11, 0.28);
+
+      /* 皇室紫色系統 */
+      --primary: #a855f7;          /* 皇家紫羅蘭色 */
+      --primary-hover: #c084fc;    /* 亮紫高光 */
+      --primary-glow: rgba(168, 85, 247, 0.3);
+
+      /* 文字與中性色 */
+      --text-main: #f8fafc;        /* 象牙白主文字 */
+      --text-muted: #a78bfa;       /* 柔紫灰輔助次要文字 */
+      --accent-red: #f43f5e;
+      --accent-emerald: #10b981;
+      --accent-sky: #38bdf8;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.7;
+      font-size: 17.5px;
+      padding: 24px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+    @media (min-width: 1400px) {
+      .container {
+        max-width: 1240px;
+      }
+    }
+
+    /* Top Navigation Bar */
+    nav {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 14px;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 20px;
+      color: #ffffff;
+      text-decoration: none;
+    }
+    .brand-icon {
+      background: linear-gradient(135deg, #7e22ce, #a855f7);
+      box-shadow: 0 0 10px var(--primary-glow);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 20px;
+      border-radius: 10px;
+      font-size: 15.5px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .nav-btn:hover {
+      background: var(--bg-card-hover);
+      color: #ffffff;
+      border-color: var(--accent-gold);
+    }
+    .btn-pwa-install {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(168, 85, 247, 0.2));
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold-light);
+    }
+    .btn-pwa-install:hover {
+      background: var(--accent-gold);
+      color: #0d0814;
+      box-shadow: 0 0 12px var(--gold-glow);
+    }
+
+    /* Hero Banner */
+    .mag-header {
+      background: linear-gradient(135deg, #170f24 0%, #2e1065 60%, #451a03 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 36px;
+      margin-bottom: 24px;
+      box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.7), 0 0 24px rgba(245, 158, 11, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+    .mag-header::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #f59e0b, #fde68a, #d97706);
+    }
+    .mag-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      letter-spacing: 1px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+    .mag-tag-vol {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      padding: 5px 14px;
+      border-radius: 6px;
+    }
+    .mag-title {
+      font-size: 34px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.35;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+    .mag-title-thai {
+      color: var(--text-thai);
+      font-size: 26px;
+      font-weight: 700;
+      white-space: nowrap;
+      word-break: keep-all;
+      margin-left: 8px;
+    }
+    .mag-subtitle {
+      font-size: 17.5px;
+      color: #e2e8f0;
+      line-height: 1.75;
+      max-width: 920px;
+    }
+
+    /* Quick 3-Second Comparison Card */
+    .quick-compare-wrap {
+      background: var(--bg-surface);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 20px;
+      padding: 24px 26px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(245, 158, 11, 0.1);
+    }
+    .quick-compare-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .quick-compare-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--accent-gold-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .quick-compare-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .quick-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .qc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent-gold);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      transition: all 0.2s;
+    }
+    .qc-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-gold);
+      transform: translateY(-2px);
+    }
+    .qc-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .qc-symbol {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--text-thai);
+      line-height: 1.1;
+      white-space: nowrap;
+      word-break: keep-all;
+      text-shadow: 0 0 12px rgba(253, 224, 71, 0.25);
+    }
+    .qc-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-gold-light);
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .qc-rule {
+      font-size: 15.5px;
+      color: var(--text-main);
+      font-weight: 600;
+      line-height: 1.55;
+    }
+    .qc-ex {
+      font-size: 14.5px;
+      color: #cbd5e1;
+      background: rgba(13, 8, 20, 0.55);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border-left: 3px solid var(--primary);
+      margin-top: auto;
+      overflow-wrap: anywhere;
+    }
+    .qc-ex .thai-hl {
+      color: var(--text-thai);
+      font-weight: 700;
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+
+    /* Filter Pills Bar */
+    .filter-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 22px;
+      margin-bottom: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .filter-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+    .filter-pill:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold-light);
+    }
+    .filter-pill.active {
+      background: linear-gradient(135deg, #a855f7, #7e22ce);
+      border-color: var(--primary-hover);
+      color: #ffffff;
+      box-shadow: 0 0 14px var(--primary-glow);
+    }
+    .filter-count {
+      font-size: 12.5px;
+      background: rgba(13, 8, 20, 0.45);
+      padding: 1px 8px;
+      border-radius: 999px;
+      color: var(--accent-gold-light);
+    }
+    .filter-pill.active .filter-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+    .filter-status {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Content Sections */
+    section.symbol-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px 28px;
+      margin-bottom: 26px;
+    }
+    section.symbol-section.hidden {
+      display: none;
+    }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+    .sec-title {
+      font-size: 23px;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: 0.4px;
+    }
+    .sec-tag {
+      font-size: 13.5px;
+      padding: 5px 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .tag-modern {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.42);
+    }
+    .tag-punctuation {
+      background: rgba(56, 189, 248, 0.15);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .tag-special {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.42);
+    }
+    .tag-classical {
+      background: rgba(168, 85, 247, 0.18);
+      color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+    }
+
+    /* Symbol Cards Grid */
+    .symbols-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .symbol-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+      transition: all 0.2s;
+    }
+    .symbol-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-gold);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.55), 0 0 16px var(--gold-glow);
+    }
+    .symbol-card.warning-card {
+      border-color: rgba(244, 63, 94, 0.5);
+      background: linear-gradient(160deg, rgba(244, 63, 94, 0.1), var(--bg-card) 55%);
+    }
+    .symbol-card.warning-card:hover {
+      border-color: var(--accent-red);
+      box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.55), 0 0 16px rgba(244, 63, 94, 0.25);
+    }
+
+    .sym-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+    .sym-glyph-box {
+      min-width: 74px;
+      height: 74px;
+      padding: 0 12px;
+      border-radius: 14px;
+      background: rgba(13, 8, 20, 0.72);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .warning-card .sym-glyph-box {
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+    .sym-glyph {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--text-thai);
+      line-height: 1.15;
+      white-space: nowrap;
+      word-break: keep-all;
+      text-shadow: 0 0 12px rgba(253, 224, 71, 0.24);
+    }
+    .sym-glyph.glyph-text {
+      font-size: 22px;
+      color: #fda4af;
+      text-shadow: none;
+    }
+    .sym-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .sym-thai-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .sym-phonetic {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      font-style: italic;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .sym-rule {
+      font-size: 16px;
+      color: #e2e8f0;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+    .sym-rule-label {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--accent-gold-light);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 1px 8px;
+      border-radius: 6px;
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+
+    .sym-examples {
+      background: rgba(13, 8, 20, 0.62);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: auto;
+      min-width: 0;
+    }
+    .warning-card .sym-examples {
+      border-left-color: var(--accent-red);
+    }
+    .sym-ex-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: 0.5px;
+    }
+    .warning-card .sym-ex-label {
+      color: #fda4af;
+    }
+    .sym-ex-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sym-ex-item {
+      font-size: 15.5px;
+      color: #f8fafc;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+    .thai-nowrap {
+      color: var(--text-thai);
+      font-weight: 700;
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+    .ex-phonetic {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 14px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14.5px;
+      padding: 24px 0 36px 0;
+    }
+    footer a {
+      color: var(--accent-gold-light);
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 14px; font-size: 16px; }
+      nav { padding: 12px 16px; }
+      .brand { font-size: 18px; }
+      .brand-icon { width: 32px; height: 32px; font-size: 16px; }
+      .nav-btn { padding: 7px 14px; font-size: 14px; }
+      .mag-header { padding: 24px 18px; }
+      .mag-title { font-size: 24px; }
+      .mag-title-thai { display: block; margin-left: 0; margin-top: 4px; font-size: 20px; }
+      .mag-subtitle { font-size: 15.5px; }
+      .quick-compare-wrap { padding: 18px 16px; }
+      .quick-compare-grid { grid-template-columns: 1fr; }
+      .filter-bar { padding: 14px 16px; }
+      .filter-pill { padding: 8px 14px; font-size: 14px; }
+      section.symbol-section { padding: 20px 16px; }
+      .sec-title { font-size: 20px; }
+      .symbols-grid { grid-template-columns: 1fr; }
+      .sym-glyph-box { min-width: 64px; height: 64px; }
+      .sym-glyph { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 1. Top Navigation Bar -->
+  <nav>
+    <a href="index.html" class="brand">
+      <div class="brand-icon">🇹🇭</div>
+      <span>泰語學習週報</span>
+    </a>
+    <div class="nav-actions">
+      <button class="nav-btn btn-pwa-install" style="display:none;" title="安裝至手機或桌面作為獨立 App">📲 安裝 App</button>
+      <a href="alphabet.html" class="nav-btn">🔤 泰語字母總表</a>
+      <a href="index.html" class="nav-btn">← 返回週報首頁</a>
+    </div>
+  </nav>
+
+  <!-- 2. Editorial Header -->
+  <div class="mag-header">
+    <div class="mag-meta-row">
+      <span class="mag-tag-vol">SYMBOLS &amp; PUNCTUATION ｜ 19 個核心符號</span>
+      <span>THAI WRITING REFERENCE</span>
+    </div>
+    <h1 class="mag-title">
+      泰文標點與特殊符號全圖鑑
+      <span class="mag-title-thai">เครื่องหมายวรรคตอน</span>
+    </h1>
+    <p class="mag-subtitle">
+      從街頭路牌常見的 ฯ、聊天室高頻出現的 ๆ，到外來語必備的死音符 ◌์ 與傳統古籍符號，一次掌握泰文書寫系統的標點規則與實戰例句。
+    </p>
+  </div>
+
+  <!-- 3. 頂部快速區分卡片（3 秒口訣） -->
+  <div class="quick-compare-wrap">
+    <div class="quick-compare-head">
+      <div class="quick-compare-title"><span>⚡</span> 3 秒口訣：最易混淆三兄弟速查</div>
+      <span class="quick-compare-sub">街頭招牌與閱讀泰文最常搞混的三個符號</span>
+    </div>
+    <div class="quick-compare-grid">
+      <div class="qc-card">
+        <div class="qc-top">
+          <span class="qc-symbol">ฯ</span>
+          <span class="qc-name">小去略符</span>
+        </div>
+        <div class="qc-rule">砍掉單一專有名詞尾巴（省略地名、路名、機構全名後方字元）</div>
+        <div class="qc-ex">例：<span class="thai-hl">กรุงเทพฯ</span>、<span class="thai-hl">นิมมานฯ</span></div>
+      </div>
+
+      <div class="qc-card">
+        <div class="qc-top">
+          <span class="qc-symbol">ฯลฯ</span>
+          <span class="qc-name">大去略符</span>
+        </div>
+        <div class="qc-rule">砍掉一長串清單尾巴，表「等等」</div>
+        <div class="qc-ex">例：<span class="thai-hl">ผลไม้ ฯลฯ</span></div>
+      </div>
+
+      <div class="qc-card">
+        <div class="qc-top">
+          <span class="qc-symbol">ๆ</span>
+          <span class="qc-name">疊字符號</span>
+        </div>
+        <div class="qc-rule">重複前方字詞（表強調、複數或程度加深）</div>
+        <div class="qc-ex">例：<span class="thai-hl">ดี ๆ</span>、<span class="thai-hl">เด็ก ๆ</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 分類篩選標籤（Filter Pills） -->
+  <div class="filter-bar" role="region" aria-label="符號分類篩選">
+    <div class="filter-pills" id="filter-pills">
+      <button class="filter-pill active" data-filter="all" onclick="setFilter('all')">
+        全部 <span class="filter-count" id="cnt-all">19</span>
+      </button>
+      <button class="filter-pill" data-filter="modern" onclick="setFilter('modern')">
+        現代必背 <span class="filter-count" id="cnt-modern">5</span>
+      </button>
+      <button class="filter-pill" data-filter="punctuation" onclick="setFilter('punctuation')">
+        輔助標點 <span class="filter-count" id="cnt-punctuation">7</span>
+      </button>
+      <button class="filter-pill" data-filter="special" onclick="setFilter('special')">
+        貨幣與易錯 <span class="filter-count" id="cnt-special">3</span>
+      </button>
+      <button class="filter-pill" data-filter="classical" onclick="setFilter('classical')">
+        古籍文學 <span class="filter-count" id="cnt-classical">4</span>
+      </button>
+    </div>
+    <div class="filter-status" id="filter-status">顯示全部 19 項</div>
+  </div>
+
+  <!-- 5. 動態渲染分類區塊容器 -->
+  <div id="sections-root"></div>
+
+  <footer>
+    <p>泰語學習週報 Thai_Weekly ｜ <a href="alphabet.html">泰語字母與母音總表</a> ｜ <a href="index.html">返回週報首頁</a></p>
+  </footer>
+</div>
+
+<script>
+  // === 1. 泰文標點與特殊符號完整結構化資料 ===
+  const SYMBOL_CATEGORIES = [
+    {
+      key: 'modern',
+      title: '分類一：現代高頻必背',
+      tagText: '日常閱讀核心｜5 項',
+      tagClass: 'tag-modern',
+      items: [
+        {
+          symbol: 'ๆ',
+          thaiName: 'ไม้ยมก',
+          phonetic: 'mái yá-mók',
+          rule: '疊字符號。重複前方的單字或詞組，表強調、複數、程度加深。標準排版前後需留半形空格，網路聊天常連寫。',
+          examples: [
+            '<span class="thai-nowrap">ดี ๆ</span> <span class="ex-phonetic">(dii-dii)</span> 好好地',
+            '<span class="thai-nowrap">เด็ก ๆ</span> <span class="ex-phonetic">(dèk-dèk)</span> 孩子們',
+            '<span class="thai-nowrap">เร็ว ๆ หน่อย</span> <span class="ex-phonetic">(reo-reo nòi)</span> 快一點'
+          ]
+        },
+        {
+          symbol: 'ฯ',
+          thaiName: 'ไปยาลน้อย',
+          phonetic: 'pai-yan noi',
+          rule: '小去略符（縮寫）。省略單一長專有名詞（地名、路名、機構）的後方字元，唸時不發音。',
+          examples: [
+            '<span class="thai-nowrap">นิมมานฯ</span> <span class="ex-phonetic">(Nimman)</span> 寧曼路（全名 <span class="thai-nowrap">นิมมานเหมินท์</span>）',
+            '<span class="thai-nowrap">กรุงเทพฯ</span> <span class="ex-phonetic">(Krung Thep)</span> 曼谷'
+          ]
+        },
+        {
+          symbol: 'ฯลฯ',
+          thaiName: 'ไปยาลใหญ่',
+          phonetic: 'pai-yan yai',
+          rule: '大去略符（等等）。省略列舉清單未完的項目。口語常唸作 และอื่นๆ (láe ùen-ùen)，正式書面唸 เป็นต้น (pen tôn)。',
+          examples: [
+            '<span class="thai-nowrap">ซื้อแอปเปิล กล้วย ส้ม ฯลฯ</span>（買了蘋果、香蕉、橘子等等）'
+          ]
+        },
+        {
+          symbol: '◌์',
+          rawSymbol: '์',
+          thaiName: 'การันต์ / ไม้ทัณฑฆาต',
+          phonetic: 'kaa-ran / mái than-thá-khâat',
+          rule: '死音符（殺音符）。標在子音上方，表示該子音（有時連同前面的子音）不發音，常見於外來語。',
+          examples: [
+            '<span class="thai-nowrap">เบอร์</span> <span class="ex-phonetic">(boe)</span> 號碼（<span class="thai-nowrap">ร</span> 不發音）',
+            '<span class="thai-nowrap">คอมพิวเตอร์</span> <span class="ex-phonetic">(khom-phiw-tôe)</span> 電腦',
+            '<span class="thai-nowrap">วันเสาร์</span> <span class="ex-phonetic">(wan sǎo)</span> 星期六'
+          ]
+        },
+        {
+          symbol: '◌็',
+          rawSymbol: '็',
+          thaiName: 'ไม้ไต่คู้',
+          phonetic: 'mái tài-khúu',
+          rule: '短音符。標在子音上方，將長母音縮短為短音。',
+          examples: [
+            '<span class="thai-nowrap">เป็น</span> <span class="ex-phonetic">(pen)</span> 是（源自 <span class="thai-nowrap">เปน</span>）',
+            '<span class="thai-nowrap">เห็น</span> <span class="ex-phonetic">(hěn)</span> 看見',
+            '<span class="thai-nowrap">ก็</span> <span class="ex-phonetic">(kôr)</span> 就、也'
+          ]
+        }
+      ]
+    },
+    {
+      key: 'punctuation',
+      title: '分類二：常見輔助與書寫標點',
+      tagText: '現代書寫規範｜7 項',
+      tagClass: 'tag-punctuation',
+      items: [
+        {
+          symbol: '“ ”',
+          thaiName: 'อัญประกาศ',
+          phonetic: 'an-yá-prà-kàat',
+          rule: '引號。標記對話、直接引述、書名或需要特別強調的詞語。',
+          examples: [
+            '<span class="thai-nowrap">เขาพูดว่า “สวัสดี”</span>（他說「你好」）'
+          ]
+        },
+        {
+          symbol: '( )',
+          thaiName: 'นขลิขิต / วงเล็บ',
+          phonetic: 'ná-khà-lí-khìt / wong lép',
+          rule: '括號。用來補充說明、註解英文或讀音。',
+          examples: [
+            '<span class="thai-nowrap">ราคา 100 บาท (รวมภาษีแล้ว)</span>（價格 100 泰銖（已含稅））'
+          ]
+        },
+        {
+          symbol: '?',
+          thaiName: 'ปรัศนี',
+          phonetic: 'pràt-sà-nii',
+          rule: '問號。傳統上靠疑問詞（ไหม, อะไร, ที่ไหน）判斷問句，現代廣告、標題與網路訊息已廣泛使用。',
+          examples: [
+            '<span class="thai-nowrap">ไปไหม?</span> <span class="ex-phonetic">(pai mǎi?)</span> 去嗎？',
+            '<span class="thai-nowrap">อร่อยจริงหรือเปล่า?</span> 真的好吃嗎？'
+          ]
+        },
+        {
+          symbol: '!',
+          thaiName: 'อัศเจรีย์',
+          phonetic: 'àt-sà-jee-rii',
+          rule: '驚嘆號。表示驚訝、提醒、命令或強烈語氣。',
+          examples: [
+            '<span class="thai-nowrap">ระวัง!</span> <span class="ex-phonetic">(rá-wang!)</span> 小心！',
+            '<span class="thai-nowrap">ช่วยด้วย!</span> <span class="ex-phonetic">(chûai dûai!)</span> 救命！'
+          ]
+        },
+        {
+          symbol: '/',
+          thaiName: 'ทับ',
+          phonetic: 'tháp',
+          rule: '斜線。用於門牌號碼（區分巷弄與號）、日期或「或／每」的意思。',
+          examples: [
+            '<span class="thai-nowrap">บ้านเลขที่ 99/1</span>（99之1號）',
+            '<span class="thai-nowrap">กม./ชม.</span>（公里／小時）'
+          ]
+        },
+        {
+          symbol: '-',
+          thaiName: 'ยัติภังค์',
+          phonetic: 'yát-tì-phang',
+          rule: '連字號。表示範圍、連接詞語或行末斷字。',
+          examples: [
+            '<span class="thai-nowrap">เวลา 09.00-18.00 น.</span>（時間 9:00-18:00）',
+            '<span class="thai-nowrap">กทม.-เชียงใหม่</span>（曼谷—清邁）'
+          ]
+        },
+        {
+          symbol: '.',
+          thaiName: 'มหัพภาค',
+          phonetic: 'má-hàp-phâak',
+          rule: '句點／縮寫點。現代泰文通常以空格斷句而不用句點；主要用於縮寫、時間分隔（取代冒號）與小數點。',
+          examples: [
+            '<span class="thai-nowrap">น.</span>（<span class="thai-nowrap">นาฬิกา</span>，點鐘，如 <span class="thai-nowrap">10.30 น.</span>）',
+            '<span class="thai-nowrap">พ.ศ.</span>（佛曆）',
+            '<span class="thai-nowrap">ก.ค.</span>（七月，<span class="thai-nowrap">กรกฎาคม</span>）'
+          ]
+        }
+      ]
+    },
+    {
+      key: 'special',
+      title: '分類三：貨幣與易錯提醒',
+      tagText: '實用與避雷｜3 項',
+      tagClass: 'tag-special',
+      items: [
+        {
+          symbol: '฿',
+          thaiName: 'บาท',
+          phonetic: 'bàat',
+          rule: '泰銖貨幣符號。通常放在數字前方（有時會省略並改在後方寫 บาท）。',
+          examples: [
+            '<span class="thai-nowrap">฿50</span> 或 <span class="thai-nowrap">50 บาท</span>（50 泰銖）'
+          ]
+        },
+        {
+          symbol: '+',
+          thaiName: 'เครื่องหมายบวก',
+          phonetic: 'khrûeang-mǎai bùak',
+          rule: '加號。數學運算或表示「以上／額外附贈」。',
+          examples: [
+            '<span class="thai-nowrap">อายุ 18+</span>（18歲以上）'
+          ]
+        },
+        {
+          symbol: 'ๆ 禁區',
+          isTextGlyph: true,
+          isWarning: true,
+          thaiName: '易錯提醒',
+          phonetic: '同字異義不可用 ๆ 簡寫',
+          rule: '兩個字雖然長一樣，但如果詞性或意思不同，絕對不能用 ๆ 簡寫。',
+          examples: [
+            '<span class="thai-nowrap">คนคนนี้</span>（這個人：名詞「人」＋量詞「個」，不可寫成 <span class="thai-nowrap">คนๆ นี้</span>）',
+            '<span class="thai-nowrap">วันวันหนึ่ง</span>（有一天，不可寫成 <span class="thai-nowrap">วันๆ หนึ่ง</span>）'
+          ]
+        }
+      ]
+    },
+    {
+      key: 'classical',
+      title: '分類四：古籍、詩詞與傳統文學符號',
+      tagText: '傳統文獻與韻文｜4 項',
+      tagClass: 'tag-classical',
+      items: [
+        {
+          symbol: '๏',
+          thaiName: 'ฟองมัน',
+          phonetic: 'fong man',
+          rule: '雞眼符（開篇符）。傳統文學、詩歌或古籍條文的起首標記，相當於現代的條列圓點或開頭。',
+          examples: [
+            '常見於《拉瑪堅》等傳統韻文每一段的開頭。'
+          ]
+        },
+        {
+          symbol: 'ฯะ',
+          thaiName: 'อังคั่นเดี่ยว',
+          phonetic: 'ang-khân dìao',
+          rule: '單節符。標記古文散文段落分隔，或提醒詩歌誦讀者換氣停頓。',
+          examples: [
+            '由 <span class="thai-nowrap">ฯ</span> 與 <span class="thai-nowrap">ะ</span> 組成，現代日常已停用。'
+          ]
+        },
+        {
+          symbol: 'ฯะฯ',
+          thaiName: 'อังคั่นคู่',
+          phonetic: 'ang-khân khûu',
+          rule: '雙節符。標記較大章節或詩歌大段落的結束，等級高於 ฯะ。',
+          examples: [
+            '僅見於傳統文學與古籍。'
+          ]
+        },
+        {
+          symbol: '๛',
+          thaiName: 'โคมูตร',
+          phonetic: 'khoo mûut',
+          rule: '牛尿符（終結符）。標記整篇文章、詩作或故事的最終結尾。',
+          examples: [
+            '傳統古籍最後一個符號，表「全劇終」。'
+          ]
+        }
+      ]
+    }
+  ];
+
+  // === 2. 動態渲染符號分類區塊 ===
+  function renderSections() {
+    const root = document.getElementById('sections-root');
+    if (!root) return;
+
+    root.innerHTML = SYMBOL_CATEGORIES.map(cat => `
+      <section class="symbol-section" data-category="${cat.key}">
+        <div class="sec-head">
+          <div class="sec-title">${cat.title}</div>
+          <span class="sec-tag ${cat.tagClass}">${cat.tagText}</span>
+        </div>
+        <div class="symbols-grid">
+          ${cat.items.map(item => `
+            <article class="symbol-card${item.isWarning ? ' warning-card' : ''}">
+              <div class="sym-header">
+                <div class="sym-glyph-box" aria-label="${item.rawSymbol || item.symbol}">
+                  <span class="sym-glyph${item.isTextGlyph ? ' glyph-text' : ''}">${item.symbol}</span>
+                </div>
+                <div class="sym-meta">
+                  <div class="sym-thai-name">${item.thaiName}</div>
+                  <div class="sym-phonetic">${item.phonetic}</div>
+                </div>
+              </div>
+              <div class="sym-rule">
+                <span class="sym-rule-label">${item.isWarning ? '注意' : '功能'}</span>${item.rule}
+              </div>
+              <div class="sym-examples">
+                <div class="sym-ex-label">${item.isWarning ? '⚠️ 正誤對照範例' : '📌 例字／例句'}</div>
+                <div class="sym-ex-list">
+                  ${item.examples.map(ex => `<div class="sym-ex-item">${ex}</div>`).join('')}
+                </div>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+    `).join('');
+  }
+
+  // === 3. 分類篩選切換 ===
+  function setFilter(categoryKey) {
+    document.querySelectorAll('#filter-pills .filter-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === categoryKey);
+    });
+
+    let visibleCount = 0;
+    document.querySelectorAll('section.symbol-section').forEach(sec => {
+      const match = categoryKey === 'all' || sec.dataset.category === categoryKey;
+      sec.classList.toggle('hidden', !match);
+      if (match) {
+        const catObj = SYMBOL_CATEGORIES.find(c => c.key === sec.dataset.category);
+        if (catObj) visibleCount += catObj.items.length;
+      }
+    });
+
+    const statusEl = document.getElementById('filter-status');
+    if (statusEl) {
+      statusEl.textContent = categoryKey === 'all'
+        ? `顯示全部 ${visibleCount} 項`
+        : `已篩選顯示 ${visibleCount} 項`;
+    }
+  }
+
+  // === 4. 初始化 ===
+  window.addEventListener('DOMContentLoaded', () => {
+    renderSections();
+    setFilter('all');
+  });
+</script>
+
+<!-- PWA 支援腳本 (Service Worker 註冊與安裝提示) -->
+<script src="pwa.js" defer></script>
+</body>
+</html>
