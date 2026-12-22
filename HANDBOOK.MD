@@ -1,6 +1,6 @@
 # Thai_Weekly (泰語學習週報自動化系統) 專案協作手冊
 
-> **專案版本**：v3.11 (泰文實用補充專頁群 ✕ 節慶自動應景偵測與順延佇列版) ｜ **更新日期**：2026-12-22  
+> **專案版本**：v3.12 (節慶專題典藏抽屜 ✕ 節慶標籤與歷年螺旋深化版) ｜ **更新日期**：2026-12-22  
 > **線上站點**：[Thai_Weekly GitHub Pages](https://voyagermartin.github.io/Thai_Weekly/) ｜ **維護者**：Martin × Antigravity × Gemini API  
 
 ---
@@ -54,7 +54,7 @@ flowchart TD
 ### 2.1 四大工作表欄位定義
 | 工作表 | 欄位結構與說明 |
 | :--- | :--- |
-| **`Issues`** | `issue_code` ｜ `year` ｜ `week` ｜ `publish_date` ｜ `status` (published/upcoming) ｜ `title` ｜ `subtitle_1` ｜ `subtitle_2` ｜ `read_time` ｜ `highlights` ｜ `culture_title` ｜ `culture_body_html` ｜ `culture_memo_html` ｜ `email_subject` ｜ `email_intro_html` ｜ `email_highlights_html` |
+| **`Issues`** | `issue_code` ｜ `year` ｜ `week` ｜ `publish_date` ｜ `status` (published/upcoming) ｜ `title` ｜ `subtitle_1` ｜ `subtitle_2` ｜ `read_time` ｜ `highlights` ｜ `culture_title` ｜ `culture_body_html` ｜ `culture_memo_html` ｜ `email_subject` ｜ `email_intro_html` ｜ `email_highlights_html` ｜ `festival_tag` (選填，如 `new_year` / `songkran` / `loy_krathong` / `chinese_new_year` / `valentines` / `mothers_day` / `fathers_day` / `christmas`) |
 | **`Vocab`** (7欄) | `issue_code` ｜ `type` (core/culture) ｜ `thai` ｜ `phonetic` ｜ `meaning` ｜ `breakdown_json` (詞素字根拆解 JSON 陣列；單字根或外來語回傳 `[]`) ｜ `extensions_json` (延伸派生詞 JSON 陣列) |
 | **`Sentences`** | `issue_code` ｜ `order` (1~5) ｜ `thai` ｜ `phonetic` ｜ `meaning` |
 | **`Grammar`** | `issue_code` ｜ `point_num` (1~2) ｜ `title` ｜ `explanation_html` ｜ `examples_json` (`[{"thai": "...", "phonetic": "...", "meaning": "..."}]`) |
@@ -66,7 +66,7 @@ flowchart TD
 ### 3.1 專案目錄結構
 ```text
 Thai_Weekly/
-├── index.html                  # 站點首頁（Spotlight Hero、即時構詞詞典、期數搜尋、近期 3 期、歷史手風琴、泰文實用補充抽屜、PWA 安裝入口）
+├── index.html                  # 站點首頁（Spotlight Hero、即時構詞詞典、期數搜尋、近期 3 期、歷史手風琴、節慶專題典藏抽屜、泰文實用補充抽屜、PWA 安裝入口）
 ├── lesson.html                 # 動態課程頁（?issue=YYwWW，含說文解字抽屜、即時查詢、TTS、遮蔽自測、PWA 安裝）
 ├── alphabet.html               # 泰語中高低音字母與母音總表（44 子音 × 28 母音互動發音參考頁，支援雙引擎 TTS 與遮蔽自測）
 ├── symbols.html                # 泰文標點與特殊符號全圖鑑（เครื่องหมายวรรคตอน 互動速查專頁）
@@ -126,9 +126,9 @@ Thai_Weekly/
 * **Web App 端點**：`https://script.google.com/macros/s/AKfycbxiY6t8K_BmB2oRWhbi7UZCHpN1Blmd1BEH8APe3PW6gXCKX2XcNYHcDZhZfMZtifi4/exec`（部署權限：`ANYONE_ANONYMOUS`，免登入匿名跨域連線；目前版本：`@28`）
 * **零暴露 API 金鑰防禦**：全專案 0 硬編碼金鑰。金鑰保存在雲端 `ScriptProperties`，透過試算表上方「🚀 週報自動化控制台」選單互動式寫入。
 * **核心後端函式**：
-  - `weeklyAutoPublish()`：每週六 09:00 時間驅動排程觸發。呼叫 Gemini API 前先執行 `getSeasonalThemeOverride(targetDate)` 節慶應景偵測，命中固定或浮動節慶窗口時優先覆寫當週主題並將原訂主題存入順延佇列（`DEFERRED_TOPICS` / `DEFERRED_TOPIC_QUEUE`），未命中則維持**防主題疲乏冷卻期（大領域嚴禁連續2~3週重複）**、**真實品牌/地標搭配**與**核心單字 100% 絕對去重**機制；支援跨年期數推算（`26w52` ➔ `27w01`），產出當期教材寫入四大分頁、更新下期預告並寄發導讀信。
-  - `getSeasonalThemeOverride(targetDate)`：偵測出刊日是否落在 6 大固定節慶窗口（跨年 12/27～1/3、情人節 2/10～2/16、宋干節 4/10～4/17、泰國母親節 8/8～8/14、泰國父親節 12/1～12/7、聖誕節 12/21～12/26）或 `MOVABLE_FESTIVALS` 浮動節慶（農曆春節 `ตรุษจีน`、水燈節 `ลอยกระทง`，已預留 2027 年設定），支援 Web App 端點 `action: "check_seasonal"` 查詢。
-  - `updateUpcomingIssue26w52()`：支援試算表選單與 Web App 端點（`action: "update_26w52"`），將 `26w52` 預告主題更新為【跨年新年特輯】，並保留原訂 Jay Fai 主題至順延佇列待後續無節慶週次優先排入。
+  - `weeklyAutoPublish()`：每週六 09:00 時間驅動排程觸發。呼叫 Gemini API 前先執行 `getSeasonalThemeOverride(targetDate)` 節慶應景偵測，命中固定或浮動節慶窗口時優先覆寫當週主題、自動寫入 `Issues.festival_tag` 並將原訂主題存入順延佇列（`DEFERRED_TOPICS` / `DEFERRED_TOPIC_QUEUE`），同時透過 `getPastFestivalIssues_()` 查詢歷年同 `festival_tag` 已發布期數，於 Prompt 注入**歷年螺旋深化防重複指令**；未命中則維持**防主題疲乏冷卻期（大領域嚴禁連續2~3週重複）**、**真實品牌/地標搭配**與**核心單字 100% 絕對去重**機制；支援跨年期數推算（`26w52` ➔ `27w01`），產出當期教材寫入四大分頁、更新下期預告並寄發導讀信。
+  - `getSeasonalThemeOverride(targetDate)`：偵測出刊日是否落在 6 大固定節慶窗口（跨年 12/27～1/3、情人節 2/10～2/16、宋干節 4/10～4/17、泰國母親節 8/8～8/14、泰國父親節 12/1～12/7、聖誕節 12/21～12/26）或 `MOVABLE_FESTIVALS` 浮動節慶（農曆春節 `ตรุษจีน`、水燈節 `ลอยกระทง`，已預留 2027 年設定），回傳對應 `festival_tag` 與文化設定，支援 Web App 端點 `action: "check_seasonal"` 查詢。
+  - `updateUpcomingIssue26w52()`：支援試算表選單與 Web App 端點（`action: "update_26w52"`），將 `26w52` 預告主題更新為【跨年新年特輯】並標記 `festival_tag: "new_year"`，同時保留原訂 Jay Fai 主題至順延佇列待後續無節慶週次優先排入。
   - `updateUpcomingIssue26w48()`：支援試算表選單與 Web App 端點（`action: "update_26w48"`），將預告期數替換為全新文創市集主題。
   - `analyzeSingleWord(word)`：支援 `action: "analyze_word"`，具隱形字元淨化與多模型自動備援迴圈（`gemini-3.5-flash-lite` ➔ `gemini-3.8-flash`）。遇 `503`/`429` 延遲 800ms 自動降級切換（遇 `404` 亦自動切換），`400`/`401`/`403` 立即回傳具體原因，全數滿載則包裝為結構化 `SERVER_BUSY` 友善訊息，支援複合詞拆解與外來語/單字根防呆排除。
   - `backfillAnatomyForIssue(issueCode)`：零手動批次自動回填歷史期數之單字拆解與派生詞至 F、G 欄。
@@ -154,6 +154,7 @@ Thai_Weekly/
 - [x] **v3.9**：強化 `gas/Code.gs` 所有 Gemini Prompt 之泰語羅馬拼音「逐音節強制校驗規範」（音節對齊與中高低音組聲調演算檢核），新增 `fixPhoneticPhuuDooiSaan()` 並原地部署 GAS Web App 至 `@28`，同步修正 `Thai_Weekly_DB` `26w50` 期 `ผู้โดยสาร` 音標錯誤（`phûu-doo-yàan` ➔ `phûu-dooi-sǎan`）。
 - [x] **v3.10**：新增 `symbols.html`（泰文標點與特殊符號全圖鑑）與 `time.html`（時間、數字與泰曆換算專頁）；收斂 `index.html` 近期特輯為最新 3 期（第 4 期以後自動歸檔），並新增「泰文實用補充」摺疊抽屜與導覽列收斂入口。
 - [x] **v3.11**：於 `gas/Code.gs` 實作「節慶自動應景偵測機制（`getSeasonalThemeOverride` + `MOVABLE_FESTIVALS` 2027 預留欄位）」、「順延主題保留佇列（`DEFERRED_TOPICS`）」與跨年期數推算（`26w52` ➔ `27w01`）；新增 `updateUpcomingIssue26w52()` 將 `26w52` 調整為【跨年新年特輯】並保留原訂 Jay Fai 主題順延至後續無節慶週次。
+- [x] **v3.12**：擴充 `Issues` 選填欄位 `festival_tag` 並於 `gas/Code.gs` 實作「歷年同節慶查詢與螺旋深化防重複 Prompt 注入」（`ensureFestivalTagColumn_`、`getPastFestivalIssues_`），同步為 `26w52` 標記 `new_year`；於 `index.html` 底部新增預設收合之「節慶專題典藏」摺疊抽屜，獨立篩選已發布節慶特輯並以由新到舊卡片呈現。
 
 ---
 

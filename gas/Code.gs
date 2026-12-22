@@ -32,6 +32,7 @@ const THAI_PHONETIC_RULES = `【泰語羅馬拼音（phonetic）逐音節強制�
 const FIXED_SEASONAL_THEMES = [
   {
     id: "new_year",
+    festival_tag: "new_year",
     name: "西洋新年 / 跨年",
     startMonth: 12, startDay: 27,
     endMonth: 1, endDay: 3,
@@ -42,7 +43,8 @@ const FIXED_SEASONAL_THEMES = [
     matchKeywords: ["跨年", "新年", "สวัสดีปีใหม่", "เคานต์ดาวน์"]
   },
   {
-    id: "valentines_day",
+    id: "valentines",
+    festival_tag: "valentines",
     name: "情人節",
     startMonth: 2, startDay: 10,
     endMonth: 2, endDay: 16,
@@ -54,6 +56,7 @@ const FIXED_SEASONAL_THEMES = [
   },
   {
     id: "songkran",
+    festival_tag: "songkran",
     name: "宋干節 / 泰式潑水節",
     startMonth: 4, startDay: 10,
     endMonth: 4, endDay: 17,
@@ -64,7 +67,8 @@ const FIXED_SEASONAL_THEMES = [
     matchKeywords: ["宋干", "潑水節", "สงกรานต์"]
   },
   {
-    id: "thai_mothers_day",
+    id: "mothers_day",
+    festival_tag: "mothers_day",
     name: "泰國母親節",
     startMonth: 8, startDay: 8,
     endMonth: 8, endDay: 14,
@@ -75,7 +79,8 @@ const FIXED_SEASONAL_THEMES = [
     matchKeywords: ["母親節", "วันแม่"]
   },
   {
-    id: "thai_fathers_day",
+    id: "fathers_day",
+    festival_tag: "fathers_day",
     name: "泰國父親節",
     startMonth: 12, startDay: 1,
     endMonth: 12, endDay: 7,
@@ -87,6 +92,7 @@ const FIXED_SEASONAL_THEMES = [
   },
   {
     id: "christmas",
+    festival_tag: "christmas",
     name: "聖誕節",
     startMonth: 12, startDay: 21,
     endMonth: 12, endDay: 26,
@@ -106,6 +112,7 @@ const MOVABLE_FESTIVALS = {
   2027: [
     {
       id: "chinese_new_year",
+      festival_tag: "chinese_new_year",
       name: "農曆春節（ตรุษจีน）",
       // 2027 年預留欄位：可依當年農曆大年初一日期彈性填入或調整（例如 "2027-02-06"）
       date: "2027-02-06",
@@ -118,6 +125,7 @@ const MOVABLE_FESTIVALS = {
     },
     {
       id: "loy_krathong",
+      festival_tag: "loy_krathong",
       name: "泰國水燈節（ลอยกระทง）",
       // 2027 年預留欄位：可依當年泰曆十二月十五日滿月日期彈性填入或調整（例如 "2027-11-13"）
       date: "2027-11-13",
@@ -178,7 +186,7 @@ function isInMonthDayWindow_(month, day, startMonth, startDay, endMonth, endDay)
  * 節慶主題自動偵測函式
  * 檢查 targetDate 是否落在浮動節慶（MOVABLE_FESTIVALS）或固定節慶窗口（FIXED_SEASONAL_THEMES）內
  * @param {Date|string} targetDate 該週出刊日期（Date 或 yyyy-MM-dd 字串）
- * @return {Object|null} 命中時回傳節慶主題設定物件，未命中回傳 null
+ * @return {Object|null} 命中時回傳節慶主題設定物件（含 festival_tag），未命中回傳 null
  */
 function getSeasonalThemeOverride(targetDate) {
   const dateObj = parseTargetDate_(targetDate);
@@ -203,6 +211,7 @@ function getSeasonalThemeOverride(targetDate) {
       if (diffDays <= windowDays) {
         return {
           id: fest.id,
+          festival_tag: fest.festival_tag || fest.id,
           name: fest.name,
           title: fest.title,
           desc: fest.desc,
@@ -221,6 +230,7 @@ function getSeasonalThemeOverride(targetDate) {
     if (isInMonthDayWindow_(month, day, fest.startMonth, fest.startDay, fest.endMonth, fest.endDay)) {
       return {
         id: fest.id,
+        festival_tag: fest.festival_tag || fest.id,
         name: fest.name,
         title: fest.title,
         desc: fest.desc,
@@ -248,6 +258,7 @@ function findSeasonalThemeByTitle_(title) {
       if (text.indexOf(keywords[k]) !== -1) {
         return {
           id: fest.id,
+          festival_tag: fest.festival_tag || fest.id,
           name: fest.name,
           title: fest.title,
           desc: fest.desc,
@@ -260,6 +271,66 @@ function findSeasonalThemeByTitle_(title) {
     }
   }
   return null;
+}
+
+/**
+ * 確保 Issues 工作表具備選填欄位 festival_tag（預設第 17 欄 / Q 欄），並回傳 1-based 欄位索引
+ */
+function ensureFestivalTagColumn_(sheetIssues) {
+  const lastCol = Math.max(sheetIssues.getLastColumn(), 16);
+  const headers = sheetIssues.getRange(1, 1, 1, lastCol).getValues()[0];
+  for (let c = 0; c < headers.length; c++) {
+    if (String(headers[c] || "").trim().toLowerCase() === "festival_tag") {
+      return c + 1;
+    }
+  }
+  const newCol = Math.max(17, lastCol + 1);
+  sheetIssues.getRange(1, newCol).setValue("festival_tag");
+  return newCol;
+}
+
+/**
+ * 查詢 Issues 分頁中擁有相同 festival_tag 的歷史已發布期數（供歷年螺旋深化防重複使用）
+ * @param {Array<Array>} issuesData Issues 工作表完整二維陣列（含標頭列）
+ * @param {number} festivalColIdx festival_tag 之 0-based 欄位索引
+ * @param {string} festivalTag 目標節慶代碼（如 "new_year", "songkran"）
+ * @param {number} excludeRowIndex 欲排除的 1-based 列號（通常為當期 upcomingRowIndex）
+ * @param {Array<string>} matchKeywords 備援關鍵字（相容尚未補標 festival_tag 之早期歷史期數）
+ * @return {Array<Object>} 歷年同節慶期數清單 [{ code, year, publish_date, title, summary }]
+ */
+function getPastFestivalIssues_(issuesData, festivalColIdx, festivalTag, excludeRowIndex, matchKeywords) {
+  if (!Array.isArray(issuesData) || !festivalTag) return [];
+  const normalizedTarget = String(festivalTag).trim().toLowerCase();
+  const keywords = Array.isArray(matchKeywords) ? matchKeywords : [];
+  const results = [];
+
+  for (let i = 1; i < issuesData.length; i++) {
+    if (i + 1 === excludeRowIndex) continue;
+    const row = issuesData[i];
+    const status = String(row[4] || "").trim().toLowerCase();
+    if (status !== "published") continue;
+
+    const rowTag = festivalColIdx >= 0 && row.length > festivalColIdx
+      ? String(row[festivalColIdx] || "").trim().toLowerCase()
+      : "";
+    const title = String(row[5] || "").trim();
+    const summary = [String(row[6] || "").trim(), String(row[7] || "").trim()].filter(Boolean).join(" ")
+      || String(row[9] || "").trim();
+
+    const matchedByTag = rowTag === normalizedTarget;
+    const matchedByLegacyTitle = !rowTag && title && keywords.some(kw => title.indexOf(kw) !== -1);
+
+    if (matchedByTag || matchedByLegacyTitle) {
+      results.push({
+        code: String(row[0] || "").trim(),
+        year: String(row[1] || "").trim(),
+        publish_date: String(row[3] || "").trim(),
+        title: title,
+        summary: summary
+      });
+    }
+  }
+  return results;
 }
 
 /**
@@ -694,6 +765,8 @@ function setupWeeklyTrigger() {
 function weeklyAutoPublish() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheetIssues = ss.getSheetByName("Issues");
+  const festivalCol = ensureFestivalTagColumn_(sheetIssues);
+  const festivalColIdx = festivalCol - 1;
   const data = sheetIssues.getDataRange().getValues();
 
   // 尋找 upcoming 期數
@@ -706,7 +779,8 @@ function weeklyAutoPublish() {
         code: data[i][0],
         date: data[i][3],
         title: data[i][5],
-        desc: data[i][6] + " " + data[i][7]
+        desc: data[i][6] + " " + data[i][7],
+        festival_tag: (data[i].length > festivalColIdx) ? String(data[i][festivalColIdx] || "").trim() : ""
       };
       break;
     }
@@ -764,6 +838,23 @@ function weeklyAutoPublish() {
     }
   }
 
+  // 判定本期最終 festival_tag，並查詢歷年同節慶已出刊清單（供螺旋深化防重複）
+  const activeFestivalTag = seasonalOverride
+    ? (seasonalOverride.festival_tag || seasonalOverride.id)
+    : (upcomingIssue.festival_tag || "");
+  const pastFestivalIssues = activeFestivalTag
+    ? getPastFestivalIssues_(
+        data,
+        festivalColIdx,
+        activeFestivalTag,
+        upcomingRowIndex,
+        seasonalOverride ? seasonalOverride.matchKeywords : []
+      )
+    : [];
+  if (pastFestivalIssues.length > 0) {
+    Logger.log("偵測到 " + pastFestivalIssues.length + " 筆歷年同節慶紀錄（" + activeFestivalTag + "），啟動螺旋深化 Prompt");
+  }
+
   // 蒐集歷史已發布核心單字，避免產生重複詞彙
   const pastVocabsSet = new Set();
   const sheetVocab = ss.getSheetByName("Vocab");
@@ -778,10 +869,10 @@ function weeklyAutoPublish() {
   }
   const pastVocabs = Array.from(pastVocabsSet);
 
-  // 呼叫 Gemini API 產出教材 JSON（注入節慶覆寫設定、歷史主題與單字防重清單）
-  const generated = callGeminiGenerate(upcomingIssue, pastTitles, pastVocabs, seasonalOverride);
+  // 呼叫 Gemini API 產出教材 JSON（注入節慶覆寫設定、歷年同節慶深化清單、歷史主題與單字防重清單）
+  const generated = callGeminiGenerate(upcomingIssue, pastTitles, pastVocabs, seasonalOverride, pastFestivalIssues);
 
-  // 1. 更新 Issues 表該列為 published
+  // 1. 更新 Issues 表該列為 published（同步寫入 festival_tag）
   sheetIssues.getRange(upcomingRowIndex, 5).setValue("published");
   sheetIssues.getRange(upcomingRowIndex, 6).setValue(generated.issue_title);
   sheetIssues.getRange(upcomingRowIndex, 7).setValue(generated.subtitle_part_1);
@@ -796,6 +887,7 @@ function weeklyAutoPublish() {
   sheetIssues.getRange(upcomingRowIndex, 14).setValue(generated.email.subject_line);
   sheetIssues.getRange(upcomingRowIndex, 15).setValue(generated.email.intro_text);
   sheetIssues.getRange(upcomingRowIndex, 16).setValue(generated.email.highlights.map(h => '<div class="highlight-item">' + h + '</div>').join("\n"));
+  sheetIssues.getRange(upcomingRowIndex, festivalCol).setValue(activeFestivalTag);
 
   // 2. 寫入 Vocab (Core + Culture，擴充欄位 F: breakdown_json 與 G: extensions_json)
   if (sheetVocab && !sheetVocab.getRange(1, 6).getValue()) {
@@ -855,15 +947,17 @@ function weeklyAutoPublish() {
     const allTitlesAfterPublish = pastTitles.concat(["VOL. " + upcomingIssue.code + ": " + generated.issue_title]);
     const nextSeasonalCandidate = getSeasonalThemeOverride(nextDate);
     const isSameFestivalAsCurrent = Boolean(
-      nextSeasonalCandidate && seasonalOverride && nextSeasonalCandidate.id === seasonalOverride.id
+      nextSeasonalCandidate && activeFestivalTag && (nextSeasonalCandidate.festival_tag || nextSeasonalCandidate.id) === activeFestivalTag
     );
 
     let nextTitle = generated.next_issue.title;
     let nextDesc = generated.next_issue.desc;
+    let nextFestivalTag = "";
 
     if (nextSeasonalCandidate && !isSameFestivalAsCurrent) {
       nextTitle = nextSeasonalCandidate.title;
       nextDesc = nextSeasonalCandidate.desc;
+      nextFestivalTag = nextSeasonalCandidate.festival_tag || nextSeasonalCandidate.id;
       Logger.log("下期預告（" + nextCode + "）自動排入節慶特輯: " + nextSeasonalCandidate.name);
     } else {
       const deferredTopic = getNextDeferredTopic_(allTitlesAfterPublish);
@@ -874,7 +968,7 @@ function weeklyAutoPublish() {
       }
     }
 
-    sheetIssues.appendRow([
+    const nextRow = [
       nextCode,
       nextYear,
       nextWeek,
@@ -883,7 +977,12 @@ function weeklyAutoPublish() {
       nextTitle,
       nextDesc,
       "", "約 10 分鐘", "", "", "", "", "", "", ""
-    ]);
+    ];
+    while (nextRow.length < festivalCol) {
+      nextRow.push("");
+    }
+    nextRow[festivalCol - 1] = nextFestivalTag;
+    sheetIssues.appendRow(nextRow);
   }
 
   // 6. 寄發專屬問候信
@@ -904,14 +1003,16 @@ function weeklyAutoPublish() {
   return {
     status: "success",
     published: upcomingIssue.code,
-    seasonal_override: seasonalOverride ? seasonalOverride.name : null
+    festival_tag: activeFestivalTag || null,
+    seasonal_override: seasonalOverride ? seasonalOverride.name : null,
+    past_festival_count: pastFestivalIssues.length
   };
 }
 
 /**
  * 呼叫 Gemini API 產出教材 JSON
  */
-function callGeminiGenerate(upcomingIssue, pastTitles, pastVocabs, seasonalOverride) {
+function callGeminiGenerate(upcomingIssue, pastTitles, pastVocabs, seasonalOverride, pastFestivalIssues) {
   const apiKey = getApiKey();
   const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
   
@@ -930,15 +1031,23 @@ function callGeminiGenerate(upcomingIssue, pastTitles, pastVocabs, seasonalOverr
     ? pastVocabs.join(", ")
     : "無歷史資料";
 
+  const pastFestivalBlock = (Array.isArray(pastFestivalIssues) && pastFestivalIssues.length > 0)
+    ? `
+【🌀 歷年同節慶螺旋深化與防重複指令（最高重要級）】：
+以下為往年同一節慶已出刊過的主題，今年請避開重複的基礎介紹，改從更深入的文化視角、地方差異、歷史典故或進階實戰對話切入，呈現螺旋式深化內容：
+${pastFestivalIssues.map(item => `- VOL. ${item.code}${item.year ? " (" + item.year + ")" : ""}: ${item.title}${item.summary ? "｜摘要：" + item.summary : ""}`).join("\n")}
+`
+    : "";
+
   const seasonalPromptBlock = seasonalOverride
     ? `
 【🎉 節慶應景特輯優先指令（Seasonal Theme Override - 最高優先級）】：
-- 本期適逢「${seasonalOverride.name}」，請以「${seasonalOverride.title}」為核心軸線編寫整期教材。
+- 本期適逢「${seasonalOverride.name}」（標籤：${seasonalOverride.festival_tag || seasonalOverride.id}），請以「${seasonalOverride.title}」為核心軸線編寫整期教材。
 - 【必涵蓋文化亮點】：${seasonalOverride.highlights}
 - 【建議優先融入之應景必學泰語詞彙與祝福表達】：${(seasonalOverride.mustIncludeVocab || []).join("、")}（若其中個別詞彙已出現於下方歷史單字黑名單，請避開重複並改選同節慶之延伸實用表達或放入情境句型與文化專欄）。
 - 對話句型、文法例句與文化漫談皆須緊扣「${seasonalOverride.name}」的真實泰國在地氛圍與實務情境。
-`
-    : "";
+${pastFestivalBlock}`
+    : pastFestivalBlock;
 
   const prompt = `
 你是一位深諳泰語教學法與觀光文化底蘊的頂級泰語教育專家，請為「Thai_Weekly（泰語學習週報）」編纂本期（VOL. ${upcomingIssue.code}）的完整教材內容。
@@ -1507,6 +1616,7 @@ function updateUpcomingIssue26w48() {
 function updateUpcomingIssue26w52() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const sheetIssues = ss.getSheetByName("Issues");
+  const festivalCol = ensureFestivalTagColumn_(sheetIssues);
   const data = sheetIssues.getDataRange().getValues();
 
   const newYearTitle = "跨年倒數與新年祝福：泰國跨年文化、煙火倒數與最道地的泰語新年祝賀";
@@ -1536,6 +1646,7 @@ function updateUpcomingIssue26w52() {
       sheetIssues.getRange(i + 1, 6).setValue(newYearTitle);
       sheetIssues.getRange(i + 1, 7).setValue(newYearDesc);
       sheetIssues.getRange(i + 1, 8).setValue("");
+      sheetIssues.getRange(i + 1, festivalCol).setValue("new_year");
       found = true;
       break;
     }
@@ -1543,7 +1654,7 @@ function updateUpcomingIssue26w52() {
 
   SpreadsheetApp.flush();
   const msg = found
-    ? "26w52 預告主題已更新為【跨年新年特輯】，原訂主題已保留至順延佇列（後續無節慶週次優先排入）。"
+    ? "26w52 預告主題已更新為【跨年新年特輯】（festival_tag: new_year），原訂主題已保留至順延佇列。"
     : "找不到 26w52 或 upcoming 列，未進行異動。";
   Logger.log(msg);
   if (SpreadsheetApp.getUi) {
@@ -1555,6 +1666,7 @@ function updateUpcomingIssue26w52() {
     status: found ? "success" : "not_found",
     msg: msg,
     updated: found,
+    festival_tag: "new_year",
     new_title: newYearTitle,
     deferred_topic: deferredSaved || DEFERRED_TOPICS[0]
   };
